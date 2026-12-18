@@ -11,6 +11,7 @@
 
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 :root{
   --bg:#f7f5f1;
   --surface:#ffffff;
@@ -71,6 +72,7 @@ main{padding:32px;max-width:1140px;animation:fadein .3s ease}
 /* ── Cards ── */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;margin-bottom:18px}
 .card-head{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+#migration-title{font:500 20px var(--serif)}
 
 /* ── Drop zone ── */
 .drop{
@@ -112,6 +114,9 @@ main{padding:32px;max-width:1140px;animation:fadein .3s ease}
 .b-pair{background:#f2ece8;color:var(--amber)}
 .b-up{background:#e8f0e8;color:var(--green)}
 .b-pend{background:var(--surface2);color:var(--faint)}
+.b-uploading{background:#e8ecf4;color:var(--blue)}
+.b-failed{background:#f8eaea;color:var(--red)}
+.b-unconfirmed{background:#f2ece8;color:var(--amber)}
 .img-remove{
   background:none;border:none;cursor:pointer;color:var(--faint);
   font-size:16px;line-height:1;padding:2px 4px;border-radius:3px;
@@ -141,6 +146,11 @@ main{padding:32px;max-width:1140px;animation:fadein .3s ease}
 .proc-meta{padding:10px 12px}
 .proc-name{font-size:11px;color:var(--mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
 .proc-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.proc-actions .btn{padding:4px 8px}
+.proc-feedback{margin-top:8px;color:var(--mid);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.feedback{margin-top:12px;color:var(--mid);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.feedback:empty{display:none}
+.feedback.err{color:var(--red)}
 
 /* ── Buttons ── */
 .btn{
@@ -154,6 +164,7 @@ main{padding:32px;max-width:1140px;animation:fadein .3s ease}
 .btn-primary:disabled{background:var(--border2);border-color:var(--border2);cursor:not-allowed;opacity:.7}
 .btn-outline{background:none;color:var(--text);border-color:var(--border2)}
 .btn-outline:hover:not(:disabled){border-color:var(--text)}
+.btn-outline:disabled,.btn-ghost:disabled{opacity:.55;cursor:not-allowed}
 .btn-ghost{background:none;color:var(--mid);border-color:transparent}
 .btn-ghost:hover{color:var(--text);background:var(--surface2)}
 .btn-danger{background:none;color:var(--red);border-color:#dba8a8}
@@ -199,33 +210,34 @@ input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--
 .stat-n{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1;margin-bottom:3px}
 .stat-l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 
-/* ── TV Art table ── */
-.art-table{width:100%;border-collapse:collapse}
-.art-table th{
-  text-align:left;padding:7px 14px;border-bottom:1px solid var(--border);
-  font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+/* ── TV library ── */
+.library-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.library-actions{margin:14px 0;justify-content:space-between}
+.library-selection{display:flex;align-items:center;gap:10px;color:var(--mid);font-size:12px}
+.library-selection label{margin:0;text-transform:none;letter-spacing:normal;font-size:12px}
+.library-selection input,.library-card input{accent-color:var(--text);width:16px;height:16px;flex-shrink:0}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:14px}
+.library-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.library-card.selected{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+.library-preview{
+  aspect-ratio:16/9;display:grid;place-items:center;background:var(--surface2);
+  color:var(--mid);font-size:11px;text-align:center;
 }
-.art-table td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--mid);font-size:12px}
-.art-table tr:last-child td{border-bottom:none}
-.art-table .cid{color:var(--text)}
-.art-table input[type=checkbox]{accent-color:var(--text);width:13px;height:13px;cursor:pointer}
+.library-preview>*{grid-area:1/1}
+.library-preview img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+.library-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px}
+.library-name{color:var(--text);line-height:1.5;overflow-wrap:anywhere}
+.library-details{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--mid);font-size:11px}
+.library-pagination{justify-content:center;margin:16px 0;color:var(--mid);font-size:12px}
+.library-empty{padding:26px 14px;text-align:center;color:var(--mid);border:1px dashed var(--border2);border-radius:var(--r)}
 
-/* ── Connection steps ── */
-.steps{counter-reset:step;display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
-.step{
-  display:flex;align-items:center;gap:14px;
-  padding:14px 18px;background:var(--surface2);border-radius:var(--r);
-  border:1px solid var(--border);
+/* ── Connection help ── */
+.conn-help{
+  margin-top:16px;padding:12px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--r);font-size:12px;
 }
-.step::before{
-  counter-increment:step;content:counter(step);
-  width:24px;height:24px;border-radius:50%;background:var(--border2);color:var(--surface);
-  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;
-  flex-shrink:0;
-}
-.step.done::before{background:var(--green)}
-.step-text{flex:1;color:var(--mid);line-height:1.55;font-size:12px}
-.step-text strong{color:var(--text)}
+.conn-help summary{cursor:pointer}
+.conn-help p{margin-top:10px;color:var(--mid);line-height:1.6}
 
 /* ── Log ── */
 .log{
@@ -256,6 +268,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   header,nav{padding:0 16px}
   main{padding:16px}
   .field-row{grid-template-columns:1fr}
+  .library-toolbar{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -265,7 +278,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
   <div class="logo">Frame <em>Art Manager</em></div>
   <div class="tv-pill">
     <div class="dot" id="dot"></div>
-    <span id="tv-label">not connected</span>
+    <span id="tv-label" role="status">not connected</span>
   </div>
 </header>
 
@@ -276,6 +289,15 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
 </nav>
 
 <main>
+
+  <section class="card" id="migration-card" aria-labelledby="migration-title" hidden>
+    <h2 id="migration-title">Move saved app data</h2>
+    <p id="migration-status" class="feedback" role="status"></p>
+    <div class="btn-row" id="migration-actions" hidden>
+      <button class="btn btn-primary" id="btn-move-settings">Move my settings</button>
+      <button class="btn btn-outline" id="btn-skip-migration">Skip this time</button>
+    </div>
+  </section>
 
   <!-- ═══════════════════════ ARTWORK ═══════════════════════ -->
   <div class="pane on" id="pane-artwork">
@@ -307,10 +329,13 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
     <div id="processed-section" style="display:none">
       <hr>
       <div class="card-head" style="margin-bottom:14px">Processed — 3840 × 2160</div>
-      <div class="btn-row" style="margin-top:0;margin-bottom:16px">
+      <div class="btn-row" style="margin-top:0">
         <button class="btn btn-outline btn-sm" id="btn-dl-zip">↓ Download all as ZIP</button>
-        <button class="btn btn-primary btn-sm" id="btn-upload-all" disabled>↑ Upload all to TV</button>
+        <button class="btn btn-primary btn-sm" id="btn-upload-all" hidden disabled>Upload all to TV</button>
+        <button class="btn btn-primary btn-sm" id="btn-connect-artwork">Connect to TV</button>
       </div>
+      <p id="upload-status" class="feedback" role="status"></p>
+      <p id="upload-command-error" class="feedback err" role="status"></p>
       <div id="proc-grid" class="proc-grid"></div>
     </div>
 
@@ -323,54 +348,71 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
       <div class="card-head">Connection</div>
       <div class="field field-row">
         <div>
-          <label>TV IP Address</label>
-          <input type="text" id="tv-ip-input" placeholder="192.168.1.XXX">
+          <label for="tv-ip-input">TV IP address</label>
+          <input type="text" id="tv-ip-input" placeholder="192.168.1.100" autocomplete="off" spellcheck="false">
         </div>
         <div style="display:flex;flex-direction:column;justify-content:flex-end">
-          <button class="btn btn-outline" id="btn-trust">① Trust certificate</button>
-        </div>
-      </div>
-      <div class="steps" id="conn-steps">
-        <div class="step" id="step1">
-          <div class="step-text">
-            <strong>Trust the TV's certificate.</strong><br>
-            Click "Trust certificate" above — it opens <code>https://TV_IP:8002</code> in a new tab.
-            Accept the security warning there (Advanced → Proceed), then come back.
-          </div>
-        </div>
-        <div class="step" id="step2">
-          <div class="step-text">
-            <strong>Connect.</strong><br>
-            Click Connect. The TV may show a pairing prompt — accept it. The token is saved for future sessions.
-          </div>
+          <button class="btn btn-outline" id="btn-trust">Trust TV certificate</button>
         </div>
       </div>
       <div class="btn-row" style="margin-top:0">
         <button class="btn btn-primary" id="btn-connect">Connect</button>
-        <button class="btn btn-outline" id="btn-disconnect" style="display:none">Disconnect</button>
-        <button class="btn btn-outline btn-sm" id="btn-refresh-art" style="display:none;margin-left:auto">Refresh library</button>
+        <button class="btn btn-outline" id="btn-disconnect" hidden>Disconnect</button>
+        <button class="btn btn-ghost btn-sm" id="btn-forget-pairing" hidden>Forget pairing</button>
+        <button class="btn btn-outline btn-sm" id="btn-back-artwork" hidden>Back to artwork</button>
+        <button class="btn btn-outline btn-sm" id="btn-refresh-art" hidden style="margin-left:auto">Refresh library</button>
       </div>
+      <p id="conn-status" class="feedback" role="status">For a first connection, trust the TV certificate and approve the pairing prompt on the TV.</p>
+      <details class="conn-help" id="conn-help">
+        <summary>Connection and upload help</summary>
+        <p><strong>First connection:</strong> Wake the TV and put it on the same network as this computer. Open <strong>Trust TV certificate</strong>, accept the warning for your TV in the new tab, then return and select <strong>Connect</strong>. Approve the pairing prompt on the TV.</p>
+        <p><strong>Browser permissions:</strong> If prompted, allow local network access for the TV and loopback access for the relay. If a permission was blocked, review it in the browser's site settings and try again.</p>
+        <p><strong>Previews and uploads:</strong> Run <code>python relay.py</code> on this computer to open the <a href="http://localhost:8765/">localhost app</a> and leave it running.</p>
+      </details>
       <div class="log" id="conn-log"></div>
     </div>
 
-    <div id="art-section" style="display:none">
+    <section id="art-section" aria-label="Artwork on your TV" hidden>
       <div class="stat-row" id="art-stats">
         <div class="stat"><div class="stat-n" id="sn-total">—</div><div class="stat-l">Total</div></div>
         <div class="stat"><div class="stat-n" id="sn-yours">—</div><div class="stat-l">Your uploads</div></div>
         <div class="stat"><div class="stat-n" id="sn-samsung">—</div><div class="stat-l">Samsung art</div></div>
       </div>
 
-      <div class="card" style="padding:0;overflow:hidden" id="art-table-wrap">
-        <table class="art-table" id="art-table">
-          <thead><tr><th><input type="checkbox" id="chk-all"></th><th>Content ID</th><th>Type</th><th>Category</th><th>Source</th></tr></thead>
-          <tbody id="art-tbody"></tbody>
-        </table>
+      <div class="library-toolbar">
+        <div>
+          <label for="library-search">Search by filename or content ID</label>
+          <input type="text" id="library-search" autocomplete="off">
+        </div>
+        <div>
+          <label for="library-source">Source</label>
+          <select id="library-source">
+            <option value="all">All artwork</option>
+            <option value="uploads">Your uploads</option>
+            <option value="samsung">Samsung art</option>
+          </select>
+        </div>
       </div>
 
-      <div class="btn-row">
-        <button class="btn btn-danger btn-sm" id="btn-delete-sel">Delete selected</button>
+      <p id="library-status" class="feedback" role="status"></p>
+      <div class="btn-row library-actions">
+        <div class="library-selection">
+          <input type="checkbox" id="chk-all" disabled>
+          <label for="chk-all">Select uploads on this page</label>
+          <span id="library-selected" role="status"></span>
+        </div>
+        <button class="btn btn-danger btn-sm" id="btn-delete-sel" disabled>Delete selected</button>
       </div>
-    </div>
+      <p id="library-empty" class="library-empty" hidden></p>
+      <div id="library-grid" class="library-grid"></div>
+      <div class="btn-row library-pagination" id="library-pagination">
+        <button class="btn btn-outline btn-sm" id="library-prev">Previous</button>
+        <span id="library-page" role="status"></span>
+        <button class="btn btn-outline btn-sm" id="library-next">Next</button>
+      </div>
+      <p id="library-preview-status" class="feedback" role="status"></p>
+      <button class="btn btn-outline btn-sm" id="library-retry-previews" hidden>Retry previews</button>
+    </section>
 
   </div>
 
@@ -448,7 +490,7 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
       <div class="card-head">Upload</div>
 
       <div class="toggle-row">
-        <span class="toggle-label">Enable Art Mode after upload</span>
+        <span class="toggle-label">Enable Art Mode after batch upload</span>
         <label class="toggle"><input type="checkbox" id="s-auto-art" checked><span class="tslider"></span></label>
       </div>
     </div>
@@ -458,6 +500,10 @@ hr{border:none;border-top:1px solid var(--border);margin:22px 0}
       <p style="color:var(--mid);font-size:12px;margin-bottom:20px;line-height:1.7">
         Settings and the TV token are stored in your browser's localStorage. Nothing is ever sent to any external server.
       </p>
+      <div id="file-migration-controls" hidden>
+        <button class="btn btn-outline btn-sm" id="btn-open-migration">Move settings from file</button>
+        <p id="file-migration-status" class="feedback" role="status"></p>
+      </div>
       <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:14px;gap:16px;align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1;min-width:180px">
           <div style="font-size:12px;color:var(--text);margin-bottom:3px">Wipe all app data</div>
@@ -652,12 +698,18 @@ function applyTexture(ctx, tex, x, y, w, h, alpha) {
   ctx.restore();
 }
 
+const LOCAL_APP_ORIGIN = 'http://localhost:8765';
+const RELAY_SOCKET_URL = 'ws://localhost:8765/relay';
 const state = {
   sources: [],     // {id, file, img, name, w, h, isPortrait, pairId, thumb}
   pairs: [],       // [{a: id, b: id}]  — ordered pairs for side-by-side
-  processed: [],   // {id, name, blob, dataUrl, uploaded}
+  processed: [],   // {id, name, blob, dataUrl, cid?, uploadState?, uploadMessage?}
   tv: null,        // FrameTVArt instance
+  connecting: false,
+  processing: false,
   uploading: false,
+  nextUploadAt: 0,
+  library: createArtLibrary(),
 };
 let _nextId = 0;
 const uid = () => 'i' + (_nextId++);
@@ -669,13 +721,18 @@ function loadSettings() {
   try { return JSON.parse(localStorage.getItem('ftv_settings') || '{}'); } catch { return {}; }
 }
 function saveSettings(s) { localStorage.setItem('ftv_settings', JSON.stringify(s)); }
-function getToken() { return localStorage.getItem('ftv_token') || ''; }
+function getToken() {
+  try { return localStorage.getItem('ftv_token') || ''; } catch { return ''; }
+}
 function setToken(t) { if(t) localStorage.setItem('ftv_token', t); }
-function getUploadedSet() {
+function getUploadHistory() {
   try {
     const arr = JSON.parse(localStorage.getItem('ftv_uploaded') || '[]');
-    return new Set(arr.map(e => typeof e === 'string' ? e : e.name));
-  } catch { return new Set(); }
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function getUploadedSet() {
+  return new Set(getUploadHistory().map(e => typeof e === 'string' ? e : e?.name));
 }
 function markUploaded(name, cid) {
   try {
@@ -686,8 +743,14 @@ function markUploaded(name, cid) {
   } catch {}
 }
 function removeUploadedByCids(cids) {
+  const cidSet = new Set(cids);
+  for (const item of state.processed) {
+    if (cidSet.has(item.cid)) {
+      delete item.cid;
+      delete item.uploadMessage;
+    }
+  }
   try {
-    const cidSet = new Set(cids);
     const arr = JSON.parse(localStorage.getItem('ftv_uploaded') || '[]');
     const filtered = arr.filter(e => typeof e === 'string' || !cidSet.has(e.cid));
     localStorage.setItem('ftv_uploaded', JSON.stringify(filtered));
@@ -720,23 +783,26 @@ function log(logId, msg, cls = '') {
   el.scrollTop = el.scrollHeight;
 }
 
-function setTVStatus(state) {
+function setTVStatus(status) {
   const dot = document.getElementById('dot');
   const lbl = document.getElementById('tv-label');
-  dot.className = 'dot ' + (state === 'on' ? 'on' : state === 'busy' ? 'busy' : 'off');
-  lbl.textContent = state === 'on' ? 'connected' : state === 'busy' ? 'connecting…' : 'not connected';
+  const label = status === 'on' ? 'connected' : status === 'busy' ? 'connecting…' : 'not connected';
+  if (lbl.textContent !== label) lbl.textContent = label;
+  dot.className = 'dot ' + status;
 }
 
 // ─────────────────────────────────────────────────────────────
 //  TABS
 // ─────────────────────────────────────────────────────────────
+function selectTab(name) {
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('on', tab.dataset.tab === name));
+  document.querySelectorAll('.pane').forEach(pane => pane.classList.toggle('on', pane.id === 'pane-' + name));
+  if (name === 'tv') loadLibraryPreviews();
+  else cancelLibraryPreviews();
+}
+
 document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
-    document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
-    tab.classList.add('on');
-    document.getElementById('pane-' + tab.dataset.tab).classList.add('on');
-  });
+  tab.addEventListener('click', () => selectTab(tab.dataset.tab));
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -815,7 +881,7 @@ function renderSources() {
 
   // Process button
   const btnProc = document.getElementById('btn-process');
-  btnProc.disabled = state.sources.length === 0;
+  btnProc.disabled = !state.sources.length || state.processing || state.uploading;
 
   // Count
   const count = document.getElementById('proc-count');
@@ -930,18 +996,23 @@ document.getElementById('btn-clearpairs').addEventListener('click', () => {
 });
 
 document.getElementById('btn-clear-all').addEventListener('click', () => {
+  if (state.processing || state.uploading) return;
   state.sources = [];
   state.pairs = [];
   _selectedPortrait = null;
   renderSources();
-  document.getElementById('processed-section').style.display = 'none';
+  state.processed.forEach(item => URL.revokeObjectURL(item.dataUrl));
   state.processed = [];
+  document.getElementById('upload-status').textContent = '';
+  document.getElementById('upload-command-error').textContent = '';
+  renderProcessed();
 });
 
 // ─────────────────────────────────────────────────────────────
 //  IMAGE PROCESSING (Canvas scale → crop)
 // ─────────────────────────────────────────────────────────────
 const TW = 3840, TH = 2160;
+const JPEG_LIMIT = 20 * 1024 * 1024;
 
 function scaleAndCrop(imgEl, tw, th) {
   const canvas = document.createElement('canvas');
@@ -1161,20 +1232,14 @@ async function getCompliantBlob(canvas) {
   let quality = 0.92;
   let blob = await canvasToBlob(canvas, quality);
   // Ensure files are < 20MB per Samsung requirements
-  while (blob.size > 20 * 1024 * 1024 && quality > 0.5) {
+  while (blob.size > JPEG_LIMIT && quality > 0.5) {
     quality -= 0.1;
     blob = await canvasToBlob(canvas, quality);
   }
   return blob;
 }
 
-async function processImages() {
-  const btn = document.getElementById('btn-process');
-  btn.disabled = true; btn.textContent = 'Processing…';
-  state.processed = [];
-
-  const uploaded = getUploadedSet();
-  const processed = [];
+async function processImages(processed) {
   const handledPairIds = new Set();
 
   for (const src of state.sources) {
@@ -1184,7 +1249,7 @@ async function processImages() {
         const canvas = scaleAndCrop(src.img, TW, TH);
         const blob = await getCompliantBlob(canvas);
         const name = src.name.replace(/\.[^.]+$/, '') + '__solo.jpg';
-        processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob), uploaded: uploaded.has(name) });
+        processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob) });
       } else if (!handledPairIds.has(src.pairId)) {
         handledPairIds.add(src.pairId);
         const pair = state.pairs.find(p => p.pairId === src.pairId || p.a === src.id || p.b === src.id);
@@ -1198,16 +1263,16 @@ async function processImages() {
         const halfCanvas = makeDiptych(srcA.img, srcB.img, matColor);
 
         const blob = await getCompliantBlob(halfCanvas);
+        const nameA = srcA.name.replace(/\.[^.]+$/, '');
+        const nameB = srcB.name.replace(/\.[^.]+$/, '');
         try {
           await validateBlob(blob);
         } catch (err) {
           console.error('Validation failed for paired image', nameA, nameB, err);
           toast('⚠︎ Pair output has invalid dimensions', 4000);
         }
-        const nameA = srcA.name.replace(/\.[^.]+$/, '');
-        const nameB = srcB.name.replace(/\.[^.]+$/, '');
         const name = nameA + '__x__' + nameB + '.jpg';
-        processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob), uploaded: uploaded.has(name) });
+        processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob) });
       }
     } else {
       // Landscape: scale+crop to 3840×2160
@@ -1220,17 +1285,35 @@ async function processImages() {
         toast('⚠︎ Processed image has invalid dimensions', 4000);
       }
       const name = src.name.replace(/\.[^.]+$/, '') + '.jpg';
-      processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob), uploaded: uploaded.has(name) });
+      processed.push({ id: uid(), name, blob, dataUrl: URL.createObjectURL(blob) });
     }
   }
-
-  state.processed = processed;
-  btn.disabled = false; btn.textContent = 'Process Images';
-  renderProcessed();
-  toast(`${processed.length} image${processed.length !== 1 ? 's' : ''} ready`);
 }
 
-document.getElementById('btn-process').addEventListener('click', processImages);
+document.getElementById('btn-process').addEventListener('click', async event => {
+  if (state.processing || state.uploading || !state.sources.length) return;
+  const btn = event.currentTarget;
+  const processed = [];
+  state.processing = true;
+  btn.textContent = 'Processing…';
+  renderUploadControls();
+  try {
+    await processImages(processed);
+    state.processed.forEach(item => URL.revokeObjectURL(item.dataUrl));
+    state.processed = processed;
+    document.getElementById('upload-status').textContent = '';
+    document.getElementById('upload-command-error').textContent = '';
+    renderProcessed();
+    toast(`${processed.length} image${processed.length !== 1 ? 's' : ''} ready`);
+  } catch (err) {
+    processed.forEach(item => URL.revokeObjectURL(item.dataUrl));
+    toast('Could not process images: ' + err.message, 4000);
+  } finally {
+    state.processing = false;
+    btn.textContent = 'Process Images';
+    renderUploadControls();
+  }
+});
 
 // ─────────────────────────────────────────────────────────────
 //  RENDER PROCESSED GRID
@@ -1238,211 +1321,269 @@ document.getElementById('btn-process').addEventListener('click', processImages);
 function renderProcessed() {
   const section = document.getElementById('processed-section');
   const grid = document.getElementById('proc-grid');
-  const btnUpAll = document.getElementById('btn-upload-all');
-
-  if (!state.processed.length) { section.style.display = 'none'; return; }
-  section.style.display = 'block';
-  btnUpAll.disabled = !state.tv?.connected;
-
-  const uploaded = getUploadedSet();
+  section.style.display = state.processed.length ? 'block' : 'none';
   grid.innerHTML = '';
   for (const item of state.processed) {
     const card = document.createElement('div');
     card.className = 'proc-card';
-    const isUp = uploaded.has(item.name);
+    card.id = 'processed-' + item.id;
     card.innerHTML = `
-      <img class="proc-preview" src="${item.dataUrl}" alt="${item.name}">
+      <img class="proc-preview">
       <div class="proc-meta">
-        <div class="proc-name" title="${item.name}">${item.name}</div>
+        <div class="proc-name"></div>
         <div class="proc-actions">
-          <span class="badge ${isUp ? 'b-up' : 'b-pend'}">${isUp ? 'uploaded' : 'pending'}</span>
-          <a class="btn btn-ghost btn-sm" href="${item.dataUrl}" download="${item.name}" style="padding:3px 8px;font-size:10px">↓</a>
-          ${state.tv?.connected && !isUp ? `<button class="btn btn-outline btn-sm" data-id="${item.id}" style="font-size:10px;padding:3px 8px">↑ TV</button>` : ''}
+          <span class="badge"></span>
+          <a class="btn btn-ghost btn-sm">Download</a>
+          <button class="btn btn-outline btn-sm" hidden>Upload</button>
         </div>
+        <p class="proc-feedback" id="upload-detail-${item.id}" hidden></p>
       </div>
     `;
+    const image = card.querySelector('img');
+    image.src = item.dataUrl;
+    image.alt = '';
+    const name = card.querySelector('.proc-name');
+    name.textContent = item.name;
+    name.title = item.name;
+    const download = card.querySelector('a');
+    download.href = item.dataUrl;
+    download.download = item.name;
+    download.setAttribute('aria-label', 'Download ' + item.name);
+    const upload = card.querySelector('button');
+    upload.setAttribute('aria-describedby', 'upload-detail-' + item.id);
+    upload.addEventListener('click', () => uploadOne(item));
     grid.appendChild(card);
   }
+  renderUploadControls();
+}
 
-  // Single upload buttons
-  grid.querySelectorAll('[data-id]').forEach(btn => {
-    btn.addEventListener('click', () => uploadOne(btn.dataset.id));
-  });
+function isUploaded(item, uploaded) {
+  return !!item.cid || (!item.uploadState && uploaded.has(item.name));
+}
+
+function getUploadableItems(uploaded = getUploadedSet()) {
+  return state.processed.filter(item => !isUploaded(item, uploaded) && item.uploadState !== 'unconfirmed');
+}
+
+function renderUploadControls() {
+  const connected = !!state.tv?.connected;
+  const busy = state.processing || state.uploading;
+  const uploaded = getUploadedSet();
+  const pending = getUploadableItems(uploaded);
+  const btnAll = document.getElementById('btn-upload-all');
+  btnAll.hidden = !connected;
+  btnAll.disabled = busy || state.library.deleting || !pending.length;
+  btnAll.textContent = pending.length && pending.length < state.processed.length
+    ? 'Upload remaining to TV'
+    : 'Upload all to TV';
+  const btnConnect = document.getElementById('btn-connect-artwork');
+  btnConnect.hidden = connected;
+  btnConnect.textContent = state.connecting ? 'View TV connection' : loadSettings().tvIp ? 'Reconnect to TV' : 'Connect to TV';
+  document.getElementById('btn-process').disabled = busy || !state.sources.length;
+  document.getElementById('btn-clear-all').disabled = busy;
+
+  const statusText = {
+    uploaded: 'Uploaded', pending: 'Pending', uploading: 'Uploading',
+    failed: 'Failed', unconfirmed: 'Check TV',
+  };
+  const statusClass = { uploaded: 'up', pending: 'pend' };
+  for (const item of state.processed) {
+    const card = document.getElementById('processed-' + item.id);
+    const confirmed = isUploaded(item, uploaded);
+    const status = confirmed ? 'uploaded' : item.uploadState || 'pending';
+    const badge = card.querySelector('.badge');
+    badge.className = 'badge b-' + (statusClass[status] || status);
+    badge.textContent = statusText[status];
+    const btn = card.querySelector('button');
+    btn.hidden = !connected || confirmed;
+    btn.disabled = busy || state.library.deleting;
+    btn.textContent = status === 'unconfirmed' ? 'Retry after checking' : status === 'failed' ? 'Retry' : 'Upload';
+    btn.setAttribute('aria-label', btn.textContent + ' ' + item.name);
+    const detail = card.querySelector('.proc-feedback');
+    detail.textContent = item.uploadMessage || '';
+    detail.hidden = !detail.textContent;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
 //  ZIP DOWNLOAD
 // ─────────────────────────────────────────────────────────────
-document.getElementById('btn-dl-zip').addEventListener('click', async () => {
+document.getElementById('btn-dl-zip').addEventListener('click', async event => {
   if (!state.processed.length) return;
-  const zip = new JSZip();
-  for (const item of state.processed) {
-    const ab = await item.blob.arrayBuffer();
-    zip.file(item.name, ab);
+  const btn = event.currentTarget;
+  const items = state.processed;
+  btn.disabled = true;
+  try {
+    if (typeof JSZip === 'undefined') {
+      toast('ZIP export needs JSZip. Reopen the app online or download the JPEGs individually.', 5000);
+      return;
+    }
+    const zip = new JSZip();
+    for (const item of items) {
+      zip.file(item.name, await item.blob.arrayBuffer());
+    }
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'frame-art.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('ZIP downloaded');
+  } catch (err) {
+    toast('Could not build ZIP: ' + err.message, 4000);
+  } finally {
+    btn.disabled = false;
   }
-  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'frame-art.zip';
-  a.click(); URL.revokeObjectURL(url);
-  toast('ZIP downloaded');
 });
 
 // ─────────────────────────────────────────────────────────────
 //  SAMSUNG FRAME TV WEBSOCKET PROTOCOL
 // ─────────────────────────────────────────────────────────────
+class UploadUnconfirmedError extends Error {}
+class ThumbnailRelayUnavailableError extends Error {}
+
+function thumbnailBlob(bytes) {
+  const matches = (...signature) => signature.every((byte, index) => bytes[index] === byte);
+  if (matches(0xff, 0xd8, 0xff)) return new Blob([bytes], { type: 'image/jpeg' });
+  if (matches(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return new Blob([bytes], { type: 'image/png' });
+  const decoder = new TextDecoder();
+  if (decoder.decode(bytes.subarray(0, 4)) === 'RIFF' && decoder.decode(bytes.subarray(8, 12)) === 'WEBP') {
+    return new Blob([bytes], { type: 'image/webp' });
+  }
+  return null;
+}
+
 class FrameTVArt {
-  constructor(ip, token, onLog) {
+  constructor(ip, token, {
+    onLog = () => {}, onProgress = () => {}, onDisconnect = () => {}, onCommandError = () => {},
+  } = {}) {
     this.ip = ip;
     this.token = token;
     this.ws = null;
     this.connected = false;
     this.apiVersion = null;
-    this.onLog = onLog || (() => {});
-    this._pending = {};
-    // artUuid is generated fresh per upload() call (not cached here) so that a
-    // delayed TV response from one upload cannot contaminate the next upload's
-    // pending handler registry.
+    this.onLog = onLog;
+    this.onProgress = onProgress;
+    this.onDisconnect = onDisconnect;
+    this.onCommandError = onCommandError;
+    this._pending = Object.create(null);
+    this._contentListQueue = Promise.resolve();
   }
 
-  connect() {
+  async connect() {
+    const name = encodeURIComponent(btoa('FrameArtManager'));
+    const tokenParam = this.token ? `&token=${encodeURIComponent(this.token)}` : '';
+    const path = `/api/v2/channels/com.samsung.art-app?name=${name}${tokenParam}`;
+    const urls = [`ws://${this.ip}:8001`, `ws://${this.ip}:8002`, `wss://${this.ip}:8002`];
+    let pairingRejected = false;
+    for (const [index, url] of urls.entries()) {
+      const attempt = `Connecting to ${this.ip} (attempt ${index + 1} of ${urls.length})…`;
+      this.onProgress(attempt);
+      this.onLog(`${attempt} ${url.startsWith('wss://') ? 'Secure socket' : 'Standard socket'}`, 'info');
+      try {
+        await this._connectSocket(url + path);
+        this.onLog('✔ Connected to TV', 'ok');
+        this.getApiVersion()
+          .then(v => { if (v) this.onLog('API version: ' + v, 'info'); })
+          .catch(() => {});
+        return this.token;
+      } catch (err) {
+        pairingRejected ||= err.name === 'TVPairingError';
+        this.onLog(err.message, 'info');
+      }
+    }
+    if (pairingRejected) {
+      throw new Error(this.token
+        ? 'The TV refused the saved pairing. Select Forget pairing, then connect and approve the prompt on the TV.'
+        : 'The TV did not approve pairing. Check the TV’s Device Connection Manager, then connect and approve the prompt.');
+    }
+    throw new Error('Could not connect. Check the TV address and network, trust the TV certificate, and allow local network access if your browser asks.');
+  }
+
+  _connectSocket(url) {
     return new Promise((resolve, reject) => {
-      const name = encodeURIComponent(btoa('FrameArtManager'));
-      const tokenParam = this.token ? `&token=${encodeURIComponent(this.token)}` : '';
-      const urls = [
-        `ws://${this.ip}:8001/api/v2/channels/com.samsung.art-app?name=${name}${tokenParam}`,
-        `ws://${this.ip}:8002/api/v2/channels/com.samsung.art-app?name=${name}${tokenParam}`,
-        `wss://${this.ip}:8002/api/v2/channels/com.samsung.art-app?name=${name}${tokenParam}`,
-      ];
-
-      const tryConnect = idx => {
-        if (idx >= urls.length) {
-          reject(new Error('Connection failed. Verify TV IP and that your computer is on the same network.'));
-          return;
-        }
-
-        const url = urls[idx];
-        this.onLog(`Connecting (${url.startsWith('wss://') ? 'secure' : 'standard'})…`, 'info');
-        this.ws = new WebSocket(url);
-        this.ws.binaryType = 'arraybuffer';
-
-        let settled = false;
-        const timeout = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          try { this.ws?.close(); } catch {}
-          tryConnect(idx + 1);
-        }, 10000);
-
-        this.ws.onopen = () => {
-          this.onLog('WebSocket open, awaiting TV handshake…', 'info');
-        };
-
-        this.ws.onmessage = e => {
-          if (typeof e.data !== 'string') return this._handleBinary(e.data);
-          let msg;
-          try { msg = JSON.parse(e.data); } catch { return; }
-
-          if (msg.event === 'ms.channel.connect') {
-            clearTimeout(timeout);
-            settled = true;
-            this.connected = true;
-            if (msg.data?.token) { this.token = msg.data.token; setToken(msg.data.token); }
-            this.onLog('✔ Connected to TV', 'ok');
-            resolve(this.token);
-            this.getApiVersion()
-              .then(v => { if (v) this.onLog('API version: ' + v, 'info'); })
-              .catch(() => {});
-          } else {
-            this._handleTextMsg(msg);
-          }
-        };
-
-        this.ws.onerror = () => {
-          clearTimeout(timeout);
-          if (settled) return;
-          settled = true;
-          try { this.ws?.close(); } catch {}
-          tryConnect(idx + 1);
-        };
-
-        this.ws.onclose = e => {
-          if (!settled) return;
-          this.connected = false;
-
-          // update UI exactly as if the user had clicked the disconnect button
-          setTVStatus('off');
-          document.getElementById('btn-connect').style.display = '';
-          document.getElementById('btn-disconnect').style.display = 'none';
-          document.getElementById('btn-refresh-art').style.display = 'none';
-
-          if (e?.code === 403) {
-            localStorage.removeItem('ftv_token');
-            this.onLog('Token rejected by TV. Please reconnect and accept pairing again.', 'err');
-          } else {
-            this.onLog('Disconnected from TV');
-          }
-          Object.values(this._pending).forEach(p => p.reject(new Error('Disconnected')));
-          this._pending = {};
-        };
+      const socket = new WebSocket(url);
+      this.ws = socket;
+      socket.binaryType = 'arraybuffer';
+      let timer = setTimeout(() => fail('Timed out opening the TV connection.'), 15000);
+      const fail = (message, name = 'Error') => {
+        if (this.ws !== socket || this.connected) return;
+        clearTimeout(timer);
+        this.ws = null;
+        socket.close();
+        const error = new Error(message);
+        error.name = name;
+        reject(error);
       };
 
-      tryConnect(0);
+      socket.onopen = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fail('Timed out waiting for the TV to approve the connection.'), this.token ? 10000 : 30000);
+        this.onProgress('Waiting for the TV. Approve the pairing prompt if it appears.');
+      };
+      socket.onerror = () => fail('The browser could not open the TV connection.');
+      socket.onclose = () => {
+        if (this.ws !== socket) return;
+        if (this.connected) this.disconnect();
+        else fail('The TV closed the connection before pairing finished.');
+      };
+      socket.onmessage = event => {
+        if (this.ws !== socket) return;
+        if (typeof event.data !== 'string') return this._handleBinary(event.data);
+        let msg;
+        try { msg = JSON.parse(event.data); } catch { return; }
+
+        if (msg.event === 'ms.channel.connect') {
+          clearTimeout(timer);
+          this.connected = true;
+          if (msg.data?.token) this.token = msg.data.token;
+          resolve();
+        } else if (msg.event === 'ms.channel.unauthorized' || msg.event === 'ms.channel.timeOut') {
+          if (this.connected) this.disconnect('Pairing was refused. Forget pairing and connect again.');
+          else fail('The TV did not authorize this connection.', 'TVPairingError');
+        } else if (this.connected) {
+          this._handleTextMsg(msg);
+        }
+      };
     });
   }
 
+  _send(data) {
+    if (this.ws?.readyState !== WebSocket.OPEN) throw new Error('TV disconnected. Reconnect and try again.');
+    this.ws.send(data);
+  }
+
   _emit(data) {
-    this.ws.send(JSON.stringify({
+    this._send(JSON.stringify({
       method: 'ms.channel.emit',
       params: { event: 'art_app_request', to: 'host', data: JSON.stringify(data) }
     }));
   }
 
-  _waitFor(event, ms = 12000) {
-    return new Promise((resolve, reject) => {
-      const t = setTimeout(() => {
-        delete this._pending[event];
-        reject(new Error(`Timeout waiting for TV response (${event})`));
-      }, ms);
-      this._pending[event] = {
-        resolve: d => { clearTimeout(t); resolve(d); },
-        reject:  e => { clearTimeout(t); reject(e); }
-      };
-    });
-  }
-
-  _waitForAny(events, ms = 12000) {
+  _waitForAny(events, ms = 12000, { signal, request, accepts } = {}) {
     return new Promise((resolve, reject) => {
       const cleanup = () => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', cancel);
         events.forEach(evt => {
-          if (this._pending[evt] === handlers[evt]) delete this._pending[evt];
+          if (this._pending[evt] === handler) delete this._pending[evt];
         });
       };
-
+      const handler = {
+        request, accepts,
+        resolve: data => { cleanup(); resolve(data); },
+        reject: err => { cleanup(); reject(err); },
+      };
+      const cancel = () => handler.reject(signal.reason);
       const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error(`Timeout waiting for TV response (${events.join(' | ')})`));
+        handler.reject(new DOMException(`Timed out waiting for the TV (${events[0]}).`, 'TimeoutError'));
       }, ms);
-
-      const handlers = {};
-      events.forEach(evt => {
-        handlers[evt] = {
-          resolve: d => {
-            clearTimeout(timer);
-            cleanup();
-            resolve(d);
-          },
-          reject: e => {
-            clearTimeout(timer);
-            cleanup();
-            reject(e);
-          }
-        };
-        this._pending[evt] = handlers[evt];
-      });
+      events.forEach(evt => { this._pending[evt] = handler; });
+      signal?.addEventListener('abort', cancel, { once: true });
+      if (signal?.aborted) cancel();
     });
   }
 
-  _handleTextMsg(msg) {
+  _handleTextMsg(msg, binary) {
     if (msg.event !== 'ms.channel.emit' && msg.event !== 'd2d_service_message') return;
 
     let data = msg.data;
@@ -1460,68 +1601,205 @@ class FrameTVArt {
       if (inner && typeof inner === 'object') data = inner;
     }
 
+    if (binary && data?.event === 'thumbnail') data = { ...data, binary };
     const evt = data?.event;
     if (evt === 'error') {
       const code = data?.error_code || 'unknown';
-      let requestName = 'unknown';
+      let req;
       if (data?.request_data) {
         try {
-          const req = typeof data.request_data === 'string' ? JSON.parse(data.request_data) : data.request_data;
-          requestName = req?.request || requestName;
+          req = typeof data.request_data === 'string' ? JSON.parse(data.request_data) : data.request_data;
         } catch {}
       }
+      const requestName = req?.request || 'unknown';
       let detail = `TV error ${code} (${requestName})`;
       if (requestName === 'send_image' && String(code) === '-1') {
         detail = 'TV error -1 (send_image). This often means TV art storage is full, or this firmware rejects current upload method.';
       }
       const err = new Error(detail);
-      this.onLog('✗ ' + err.message, 'err');
-      Object.values(this._pending).forEach(p => p.reject(err));
-      this._pending = {};
+      if (!requestName.startsWith('get_thumbnail')) this.onLog('✗ ' + err.message, 'err');
+      if (requestName === 'change_matte' || requestName === 'set_artmode_status') {
+        this.onCommandError(requestName, req?.content_id);
+        return;
+      }
+      const id = req?.request_id || req?.id || data.request_id || data.id;
+      if (id) {
+        this._pending[id]?.reject(err);
+      } else {
+        for (const pending of new Set(Object.values(this._pending))) {
+          if (requestName === 'unknown' || pending.request === requestName) pending.reject(err);
+        }
+      }
       return;
     }
 
-    if (evt && this._pending[evt]) {
-      const cb = this._pending[evt];
-      delete this._pending[evt];
-      cb.resolve(data);
-      return;
-    }
+    const id = data?.request_id || data?.id;
+    const pending = this._pending[id] || this._pending[evt];
+    if (pending && (!pending.accepts || pending.accepts(data))) pending.resolve(data);
+  }
 
-    // Also resolve by request_id / id UUID for firmware that responds by UUID rather
-    // than by a named event (matches async_art.py's process_event behaviour).
-    const msgId = data?.request_id || data?.id;
-    if (msgId && this._pending[msgId]) {
-      const cb = this._pending[msgId];
-      delete this._pending[msgId];
-      cb.resolve(data);
+  _handleBinary(buffer) {
+    // Older TVs put a JSON envelope and thumbnail in the same WebSocket message.
+    const bytes = new Uint8Array(buffer);
+    const start = bytes.indexOf(0x7b);
+    const limit = Math.min(65536, bytes.length);
+    if (start < 0 || start >= limit) return;
+    let depth = 0, inString = false, escaped = false;
+    for (let index = start; index < limit; index++) {
+      const byte = bytes[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (byte === 0x5c) escaped = true;
+        else if (byte === 0x22) inString = false;
+      } else if (byte === 0x22) {
+        inString = true;
+      } else if (byte === 0x7b) {
+        depth++;
+      } else if (byte === 0x7d && --depth === 0) {
+        let msg;
+        try { msg = JSON.parse(new TextDecoder().decode(bytes.subarray(start, index + 1))); } catch { return; }
+        const offset = bytes[index + 1] === 0x0a ? index + 2 : index + 1;
+        this._handleTextMsg(msg, thumbnailBlob(bytes.subarray(offset)));
+        return;
+      }
     }
   }
 
-  _handleBinary() { /* binary ACKs — not needed for current flow */ }
+  async getThumbnails(ids, signal, onImage) {
+    const major = parseInt(this.apiVersion, 10);
+    if (major >= 4 || Number.isNaN(major)) {
+      try {
+        await this._requestThumbnails(ids, true, signal, onImage);
+        return;
+      } catch (err) {
+        if (signal.aborted || err instanceof ThumbnailRelayUnavailableError) throw err;
+        // Some firmware versions only respond to a single-thumbnail request.
+      }
+    }
+    let consecutiveTimeouts = 0;
+    for (const id of ids) {
+      try {
+        await this._requestThumbnails([id], false, signal, onImage);
+        consecutiveTimeouts = 0;
+      } catch (err) {
+        if (signal.aborted || err instanceof ThumbnailRelayUnavailableError) throw err;
+        consecutiveTimeouts = err.name === 'TimeoutError' ? consecutiveTimeouts + 1 : 0;
+        if (consecutiveTimeouts >= 2) break;
+      }
+    }
+  }
 
-  async getContentList() {
-    const reqId = (globalThis.crypto?.randomUUID?.() || `cl_${Date.now()}_${Math.floor(Math.random() * 1e6)}`);
-    this._emit({ request: 'get_content_list', id: reqId, request_id: reqId, category_id: 'MY-C0002' });
-    return this._waitForAny(['content_list', reqId]);
+  async _requestThumbnails(ids, batch, signal, onImage) {
+    signal.throwIfAborted();
+    const id = globalThis.crypto?.randomUUID?.() || `thumb_${Date.now()}_${Math.random()}`;
+    const request = batch ? 'get_thumbnail_list' : 'get_thumbnail';
+    this._emit({
+      request, id, request_id: id,
+      ...(batch ? { content_id_list: ids.map(content_id => ({ content_id })) } : { content_id: ids[0] }),
+      conn_info: { d2d_mode: 'socket', connection_id: Math.floor(Math.random() * 4000000000), id },
+    });
+    const reply = await this._waitForAny(['thumbnail', 'thumbnail_list', 'get_thumbnail_list', id], 5000, {
+      signal, request,
+      accepts: data => {
+        const replyId = data.request_id || data.id;
+        return (!replyId || replyId === id) && (batch || !data.content_id || data.content_id === ids[0]);
+      },
+    });
+    if (reply.binary && ids.includes(reply.content_id || ids[0])) {
+      onImage(reply.content_id || ids[0], reply.binary);
+      return;
+    }
+    const conn = typeof reply.conn_info === 'string' ? JSON.parse(reply.conn_info) : reply.conn_info;
+    if (!conn?.port) return;
+    await this._receiveThumbnails(conn, ids, batch && !!conn.secured, signal, onImage);
+  }
+
+  _receiveThumbnails(conn, ids, secured, signal, onImage) {
+    return new Promise((resolve, reject) => {
+      signal.throwIfAborted();
+      const socket = new WebSocket(RELAY_SOCKET_URL);
+      socket.binaryType = 'arraybuffer';
+      let answered = false;
+      const timer = setTimeout(() => finish(new ThumbnailRelayUnavailableError('The relay did not return previews.')), 12000);
+      const finish = err => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+        socket.onopen = socket.onerror = socket.onclose = socket.onmessage = null;
+        socket.close();
+        if (err) reject(err);
+        else resolve();
+      };
+      const cancel = () => finish(signal.reason);
+      signal.addEventListener('abort', cancel, { once: true });
+      socket.onopen = () => {
+        try {
+          socket.send(JSON.stringify({
+            operation: 'thumbnails', ip: conn.ip || this.ip, port: conn.port, secured, contentIds: ids,
+          }));
+        } catch (err) { finish(err); }
+      };
+      socket.onmessage = event => {
+        answered = true;
+        if (typeof event.data === 'string') {
+          // A terminal TV transfer error may follow one or more valid previews.
+          finish();
+          return;
+        }
+        try {
+          const bytes = new Uint8Array(event.data);
+          const size = new DataView(event.data).getUint32(0);
+          if (!size || size > 4096 || bytes.length <= size + 4) return;
+          const header = JSON.parse(new TextDecoder().decode(bytes.subarray(4, size + 4)));
+          if (!ids.includes(header.fileID) || Number(header.fileLength) !== bytes.length - size - 4) return;
+          const image = thumbnailBlob(bytes.subarray(size + 4));
+          if (image) onImage(header.fileID, image);
+        } catch {}
+      };
+      socket.onerror = socket.onclose = () => finish(answered ? null : new ThumbnailRelayUnavailableError('Could not reach the thumbnail relay.'));
+    });
+  }
+
+  getContentList() {
+    return this._getContentList('MY-C0002');
   }
 
   async getSamsungList() {
-    const reqId = (globalThis.crypto?.randomUUID?.() || `cl_${Date.now()}_${Math.floor(Math.random() * 1e6)}`);
-    this._emit({ request: 'get_content_list', id: reqId, request_id: reqId, category_id: 'SAM-C0002' });
-    return this._waitForAny(['content_list', reqId]);
+    try {
+      return await this._getContentList();
+    } catch {
+      return this._getContentList('SAM-C0002');
+    }
+  }
+
+  _getContentList(category) {
+    // Some firmware versions reply with a shared event and omit the request ID.
+    const list = this._contentListQueue.then(() => {
+      const id = globalThis.crypto?.randomUUID?.() || `cl_${Date.now()}_${Math.random()}`;
+      const request = 'get_content_list';
+      this._emit({ request, id, request_id: id, ...(category ? { category_id: category } : {}) });
+      return this._waitForAny(['content_list', id], 12000, {
+        request,
+        accepts: data => {
+          const replyId = data.request_id || data.id;
+          return (!replyId || replyId === id) && (!category || !data.category_id || data.category_id === category);
+        },
+      });
+    });
+    this._contentListQueue = list.catch(() => {});
+    return list;
   }
 
   async getApiVersion() {
     if (this.apiVersion) return this.apiVersion;
     const reqId = (globalThis.crypto?.randomUUID?.() || `v_${Date.now()}_${Math.floor(Math.random() * 1e6)}`);
     this._emit({ request: 'get_api_version', id: reqId, request_id: reqId });
-    const res = await this._waitFor('api_version', 6000);
+    const res = await this._waitForAny(['api_version', reqId], 6000, { request: 'get_api_version' });
     this.apiVersion = String(res?.version || '');
     return this.apiVersion;
   }
 
   async upload(jpegBlob, matteId = 'none') {
+    if (jpegBlob.size > JPEG_LIMIT) throw new Error('The JPEG exceeds the 20 MiB TV upload limit.');
     const buffer = await jpegBlob.arrayBuffer();
     const imageBytes = new Uint8Array(buffer);
     const fileSize = imageBytes.byteLength;
@@ -1535,35 +1813,42 @@ class FrameTVArt {
     const pad = n => String(n).padStart(2, '0');
     const imageDate = `${now.getFullYear()}:${pad(now.getMonth() + 1)}:${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-    // Register handlers BEFORE sending so we never miss a fast response.
-    // Accept both event names: older firmware sends 'ready_to_receive',
-    // newer firmware sends 'ready_to_use'. Also accept artUuid for firmware
-    // that resolves by request_id instead of a named event.
-    const handshakePromise = this._waitForAny(
-      ['ready_to_receive', 'ready_to_use', artUuid], 15000
-    );
-
-    this._emit({
-      request: 'send_image',
-      file_type: 'JPEG',
-      id: artUuid,
-      request_id: artUuid,
-      conn_info: {
-        d2d_mode: 'socket',
-        connection_id: connId,
-        id: artUuid,
-      },
-      image_date: imageDate,
-      matte_id: matteId || 'none',
-      portrait_matte_id: matteId || 'none',
-      file_size: fileSize,
-    });
-
+    const matchesRequest = data => {
+      const responseId = data.request_id || data.id;
+      return !responseId || responseId === artUuid;
+    };
+    const handshake = new AbortController();
     let handshakeData;
+    // Register before sending. Older firmware uses named events without IDs.
+    const handshakePromise = this._waitForAny(['ready_to_receive', 'ready_to_use', artUuid], 15000, {
+      signal: handshake.signal,
+      request: 'send_image',
+      accepts: data => matchesRequest(data) && data.event !== 'image_added' && data.event !== 'upload_complete',
+    });
+    // A synchronous send failure can occur before the code reaches the await.
+    handshakePromise.catch(() => {});
     try {
+      this._emit({
+        request: 'send_image',
+        file_type: 'JPEG',
+        id: artUuid,
+        request_id: artUuid,
+        conn_info: {
+          d2d_mode: 'socket',
+          connection_id: connId,
+          id: artUuid,
+        },
+        image_date: imageDate,
+        matte_id: matteId || 'none',
+        portrait_matte_id: matteId || 'none',
+        file_size: fileSize,
+      });
       handshakeData = await handshakePromise;
-    } catch (e) {
-      throw new Error(`Timeout waiting for TV response (ready_to_receive | ready_to_use)`);
+    } catch (err) {
+      if (err.name === 'TimeoutError') this.disconnect('The TV stopped responding. Reconnect to try again.');
+      throw err;
+    } finally {
+      handshake.abort();
     }
 
     // Parse conn_info — the TV supplies the data-socket address and a secKey.
@@ -1592,111 +1877,104 @@ class FrameTVArt {
     frame.set(headerBytes, 4);
     frame.set(imageBytes, 4 + headerBytes.byteLength);
 
-    // Register for the final confirmation before sending data so we never miss
-    // a fast response. Watch all three identifiers: older firmware uses the event
-    // name; 2024/2025 firmware echoes back the artUuid as request_id.
-    const resultPromise = this._waitForAny(['image_added', 'upload_complete', artUuid], 60000);
-
-    if (connInfo?.port) {
-      // TV gave us a dedicated data-socket address.
-      // Browsers cannot open raw TCP sockets, so try a WebSocket upgrade to that
-      // port first (works on some firmware); fall back to sending the framed
-      // payload over the control WebSocket if the upgrade is refused.
-      const ip = connInfo.ip || this.ip;
-      const port = parseInt(connInfo.port, 10);
-      const secured = !!connInfo.secured;
-      let usedDataSocket = false;
-      try {
-        await this._transferViaDataSocket(ip, port, secured, frame.buffer);
-        usedDataSocket = true;
-      } catch {
-        // Data-socket WebSocket upgrade unavailable; fall through to control WS.
-      }
-      if (!usedDataSocket) {
-        this.ws.send(frame.buffer);
-      }
-    } else {
-      // No dedicated port in response; send the framed payload on the control WS.
-      this.ws.send(frame.buffer);
-    }
-
-    const result = await resultPromise;
-    const contentId = result?.content_id;
-
-    if (contentId && matteId && matteId !== 'none') {
-      this._emit({ request: 'change_matte', content_id: contentId, matte_id: matteId });
-    }
-
-    return contentId;
-  }
-
-  // Attempt to send image data to the TV's dedicated data socket.
-  // Samsung Frame TVs use a raw TCP socket for this phase, which browsers
-  // cannot open natively.  Three approaches are tried in order:
-  //
-  //   1. relay.py  — a local Python relay (ws://localhost:8765) that opens
-  //                  the raw TCP connection on behalf of the browser.
-  //                  Run: python relay.py  (requires: pip install websockets)
-  //
-  //   2. WebSocket upgrade to the TV data port — works on some firmware that
-  //      also serves WebSocket on the same port as the TCP data socket.
-  //
-  //   3. Caller falls back to sending the framed payload over the control WS.
-  async _transferViaDataSocket(ip, port, secured, data) {
-    // — Try relay —
-    try {
-      await this._transferViaRelay(ip, port, secured, data);
-      this.onLog('Image data sent via local relay', 'info');
-      return;
-    } catch {
-      this.onLog('Relay not available — start relay.py (pip install websockets → python relay.py)', 'info');
-    }
-
-    // — Try WebSocket upgrade to the TV data port —
-    const url = `${secured ? 'wss' : 'ws'}://${ip}:${port}`;
-    await new Promise((resolve, reject) => {
-      let sock;
-      try { sock = new WebSocket(url); } catch (e) { reject(e); return; }
-      sock.binaryType = 'arraybuffer';
-      const t = setTimeout(() => {
-        try { sock.close(); } catch {}
-        reject(new Error('data-socket WS timed out'));
-      }, 8000);
-      sock.onopen = () => {
-        clearTimeout(t);
-        try { sock.send(data); } catch (e) { reject(e); return; }
-        // Allow a short flush window then close.
-        setTimeout(() => { try { sock.close(); } catch {} resolve(); }, 300);
-      };
-      sock.onerror = () => { clearTimeout(t); reject(new Error('data-socket WS error')); };
+    const controller = new AbortController();
+    const transfer = { signal: controller.signal, sent: false };
+    const confirmation = this._waitForAny(['image_added', 'upload_complete', artUuid], 60000, {
+      signal: transfer.signal,
+      request: 'send_image',
+      accepts: data => matchesRequest(data) && transfer.sent && typeof data.content_id === 'string' && !!data.content_id.trim(),
     });
+    this._transferImage(connInfo, frame.buffer, transfer).catch(err => {
+      if (transfer.signal.aborted) return;
+      // The TV can confirm the image even when the data socket or relay falls silent.
+      if (transfer.sent) this.onLog('Image sent, waiting for the TV to confirm. ' + err.message, 'info');
+      else controller.abort(err);
+    });
+    try {
+      const result = await confirmation;
+      return result.content_id;
+    } catch (err) {
+      if (!transfer.sent) throw err;
+      // Retire this socket so a late reply without a request ID cannot resolve a retry.
+      this.disconnect('The last upload was unconfirmed. Reconnect after checking your TV.');
+      const relayHelp = transfer.relayUnavailable ? ' If the image is missing, check that the relay is running and browser loopback access is allowed before retrying.' : '';
+      throw new UploadUnconfirmedError('The TV did not confirm the upload.' + relayHelp);
+    } finally {
+      controller.abort();
+    }
   }
 
-  // Send frame via the local relay.py service running on localhost:8765.
-  // Protocol: text message {ip,port,secured} then binary frame; relay replies "ok".
-  _transferViaRelay(ip, port, secured, data) {
+  async _transferImage(connInfo, data, transfer) {
+    if (connInfo?.port) {
+      const target = {
+        ip: connInfo.ip || this.ip,
+        port: parseInt(connInfo.port, 10),
+        secured: !!connInfo.secured,
+      };
+      try {
+        await this._transferViaSocket(RELAY_SOCKET_URL, data, transfer, target);
+        this.onLog('Image data sent via local relay', 'info');
+        return;
+      } catch (err) {
+        if (transfer.sent || transfer.signal.aborted) throw err;
+        transfer.relayUnavailable = true;
+        this.onLog(`Relay did not send the image (${err.message}). Run python relay.py and use the localhost app. Trying the TV data socket…`, 'info');
+      }
+      const url = `${target.secured ? 'wss' : 'ws'}://${target.ip}:${target.port}`;
+      try {
+        await this._transferViaSocket(url, data, transfer);
+        return;
+      } catch (err) {
+        if (transfer.sent || transfer.signal.aborted) throw err;
+        this.onLog('Could not open the TV data socket. Trying the control connection…', 'info');
+      }
+    }
+
+    transfer.signal.throwIfAborted();
+    this._send(data);
+    transfer.sent = true;
+  }
+
+  // The localhost relay expects the destination before the binary frame and replies with "ok".
+  // Direct data sockets only receive the binary frame.
+  _transferViaSocket(url, data, transfer, relayTarget) {
     return new Promise((resolve, reject) => {
-      let sock;
-      try { sock = new WebSocket('ws://localhost:8765'); } catch (e) { reject(e); return; }
-      sock.binaryType = 'arraybuffer';
-      const t = setTimeout(() => {
-        try { sock.close(); } catch {}
-        reject(new Error('relay timed out'));
-      }, 6000);
-      sock.onopen = () => {
+      const { signal } = transfer;
+      signal.throwIfAborted();
+      const socket = new WebSocket(url);
+      const label = relayTarget ? 'Local relay' : 'TV data socket';
+      let timer = setTimeout(() => finish(new Error(label + ' timed out.')), relayTarget ? 6000 : 8000);
+      const finish = err => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+        socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
+        socket.close();
+        if (err) reject(err);
+        else resolve();
+      };
+      const cancel = () => finish(signal.reason);
+      signal.addEventListener('abort', cancel, { once: true });
+      socket.onopen = () => {
         try {
-          sock.send(JSON.stringify({ ip, port, secured: !!secured }));
-          sock.send(data);
-        } catch (e) { clearTimeout(t); reject(e); }
+          if (relayTarget) socket.send(JSON.stringify(relayTarget));
+          socket.send(data);
+          transfer.sent = true;
+          clearTimeout(timer);
+          timer = relayTarget
+            ? setTimeout(() => finish(new Error('Local relay did not confirm the transfer.')), 20000)
+            : setTimeout(() => finish(), 300);
+        } catch (err) {
+          finish(err);
+        }
       };
-      sock.onmessage = e => {
-        clearTimeout(t);
-        const msg = typeof e.data === 'string' ? e.data : '';
-        try { sock.close(); } catch {}
-        if (msg.startsWith('ok')) resolve();
-        else reject(new Error(msg || 'relay error'));
-      };
-      sock.onerror = () => { clearTimeout(t); reject(new Error('relay not available')); };
+      if (relayTarget) {
+        socket.onmessage = event => {
+          const msg = typeof event.data === 'string' ? event.data : '';
+          if (msg.startsWith('not sent:')) transfer.sent = false;
+          finish(msg.startsWith('ok') ? null : new Error(msg || 'Unexpected reply from the local relay.'));
+        };
+      }
+      socket.onerror = socket.onclose = () => finish(new Error(label + ' disconnected.'));
     });
   }
 
@@ -1708,7 +1986,7 @@ class FrameTVArt {
       request_id: reqId,
       content_id_list: contentIds.map(content_id => ({ content_id }))
     });
-    return this._waitForAny(['delete_image_list', reqId], 8000);
+    return this._waitForAny(['delete_image_list', reqId], 8000, { request: 'delete_image_list' });
   }
 
   async setArtMode(on) {
@@ -1739,135 +2017,492 @@ class FrameTVArt {
     });
   }
 
-  disconnect() {
+  disconnect(message = 'Disconnected from TV.') {
+    const socket = this.ws;
+    if (!socket) return;
+    this.ws = null;
     this.connected = false;
-    this.ws?.close();
+    for (const pending of new Set(Object.values(this._pending))) pending.reject(new Error('TV disconnected.'));
+    this._pending = Object.create(null);
+    socket.close();
+    this.onDisconnect(message);
   }
 }
 
 // ─────────────────────────────────────────────────────────────
 //  TV CONNECT / DISCONNECT
 // ─────────────────────────────────────────────────────────────
-document.getElementById('btn-trust').addEventListener('click', () => {
-  const ip = document.getElementById('tv-ip-input').value.trim();
-  if (!ip) { toast('Enter TV IP first'); return; }
-  window.open(`https://${ip}:8002/api/v2/`, '_blank');
-  log('conn-log', 'Tip: seeing “401” in that tab can be normal. The goal is accepting the security warning/certificate.', 'info');
-  document.getElementById('step1').classList.add('done');
+const tvAddressInput = document.getElementById('tv-ip-input');
+
+function setConnectionMessage(message, isError = false) {
+  const status = document.getElementById('conn-status');
+  status.textContent = message;
+  status.classList.toggle('err', isError);
+}
+
+function getTVAddress() {
+  const address = tvAddressInput.value.trim();
+  if (/^(?:[a-z0-9][a-z0-9.-]*|\[[0-9a-f:.]+\])$/i.test(address)) {
+    try { return new URL('http://' + address).hostname; } catch {}
+  }
+  setConnectionMessage('Enter the TV IP address. Use brackets around an IPv6 address.', true);
+  tvAddressInput.focus();
+  return '';
+}
+
+function renderTVConnection() {
+  const connected = !!state.tv?.connected;
+  const busy = state.connecting || state.uploading;
+  setTVStatus(state.connecting ? 'busy' : connected ? 'on' : 'off');
+  tvAddressInput.disabled = state.connecting || connected;
+  document.getElementById('btn-trust').disabled = state.connecting || connected;
+  const btnConnect = document.getElementById('btn-connect');
+  btnConnect.hidden = connected;
+  btnConnect.disabled = busy;
+  btnConnect.textContent = state.connecting ? 'Connecting…' : 'Connect';
+  document.getElementById('btn-disconnect').hidden = !connected;
+  document.getElementById('btn-refresh-art').hidden = !connected;
+  const forget = document.getElementById('btn-forget-pairing');
+  forget.hidden = !getToken();
+  forget.disabled = busy;
+  document.getElementById('btn-clear-storage').disabled = busy;
+  document.getElementById('art-section').hidden = !connected;
+  document.getElementById('btn-refresh-art').disabled = state.library.loading || state.library.deleting || state.uploading;
+  renderLibrarySelection();
+  renderUploadControls();
+  if (state.uploading) cancelLibraryPreviews();
+  else if (connected) loadLibraryPreviews();
+}
+
+function openConnection() {
+  selectTab('tv');
+  document.getElementById('btn-back-artwork').hidden = false;
+  (tvAddressInput.value ? document.getElementById('btn-connect') : tvAddressInput).focus();
+}
+
+document.getElementById('btn-connect-artwork').addEventListener('click', openConnection);
+document.getElementById('btn-back-artwork').addEventListener('click', () => {
+  selectTab('artwork');
+  const upload = document.getElementById('btn-upload-all');
+  if (!state.processed.length) document.querySelector('.tab[data-tab="artwork"]').focus();
+  else if (upload.hidden) document.getElementById('btn-connect-artwork').focus();
+  else if (upload.disabled) document.getElementById('btn-dl-zip').focus();
+  else upload.focus();
 });
 
-document.getElementById('btn-connect').addEventListener('click', async () => {
-  const ip = document.getElementById('tv-ip-input').value.trim();
-  if (!ip) { toast('Enter TV IP address'); return; }
+document.getElementById('btn-trust').addEventListener('click', () => {
+  const ip = getTVAddress();
+  if (!ip) return;
+  window.open(`https://${ip}:8002/api/v2/`, '_blank', 'noopener');
+  setConnectionMessage('Review the certificate tab, then return and select Connect. A 401 page can appear after the certificate step.');
+  document.getElementById('conn-help').open = true;
+});
 
-  // Save IP to settings
-  const cfg = loadSettings(); cfg.tvIp = ip; saveSettings(cfg);
-  document.getElementById('tv-ip-input').value = ip;
+async function connectTV() {
+  if (state.connecting || state.uploading || state.tv?.connected) return;
+  const ip = getTVAddress();
+  if (!ip) return;
 
-  setTVStatus('busy');
-  const logEl = document.getElementById('conn-log');
-  logEl.innerHTML = '';
-
-  const tv = new FrameTVArt(ip, getToken(), (msg, cls) => log('conn-log', msg, cls));
+  const previousIp = loadSettings().tvIp;
+  const tv = new FrameTVArt(ip, previousIp === ip ? getToken() : '', {
+    onLog: (msg, cls) => log('conn-log', msg, cls),
+    onProgress: message => setConnectionMessage(message),
+    onCommandError: (request, cid) => {
+      if (request === 'set_artmode_status') {
+        document.getElementById('upload-command-error').textContent = 'The TV reported an Art Mode error. Check the TV.';
+      } else {
+        const item = state.processed.find(photo => photo.cid === cid);
+        if (!item) return;
+        item.uploadMessage = 'The TV declined the matte request.';
+        renderUploadControls();
+      }
+    },
+    onDisconnect: message => {
+      if (state.tv !== tv) return;
+      state.tv = null;
+      resetArtLibrary();
+      setConnectionMessage(message);
+      log('conn-log', message, 'info');
+      renderTVConnection();
+    },
+  });
+  state.tv = tv;
+  state.connecting = true;
+  tvAddressInput.value = ip;
+  document.getElementById('conn-log').replaceChildren();
+  renderTVConnection();
   try {
-    await tv.connect();
-    state.tv = tv;
-    setTVStatus('on');
-    document.getElementById('btn-connect').style.display = 'none';
-    document.getElementById('btn-disconnect').style.display = '';
-    document.getElementById('btn-refresh-art').style.display = '';
-    document.getElementById('step2').classList.add('done');
-    renderProcessed();
+    const token = await tv.connect();
+    if (!tv.connected || state.tv !== tv) return;
+    try {
+      if (previousIp !== ip) localStorage.removeItem('ftv_token');
+      saveSettings({ ...loadSettings(), tvIp: ip });
+      setToken(token);
+    } catch (err) {
+      log('conn-log', 'Could not save pairing in this browser: ' + err.message, 'err');
+    }
+    setConnectionMessage('Connected to ' + ip + '.');
+    document.getElementById('conn-help').open = false;
     loadArtList();
   } catch (err) {
-    setTVStatus('off');
+    state.tv = null;
+    setConnectionMessage(err.message, true);
+    document.getElementById('conn-help').open = true;
     log('conn-log', '✗ ' + err.message, 'err');
-    toast('Connection failed — see log below', 3500);
+  } finally {
+    state.connecting = false;
+    renderTVConnection();
   }
-});
+}
 
-document.getElementById('btn-disconnect').addEventListener('click', () => {
+document.getElementById('btn-connect').addEventListener('click', connectTV);
+tvAddressInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') connectTV();
+});
+document.getElementById('btn-disconnect').addEventListener('click', () => state.tv?.disconnect());
+document.getElementById('btn-forget-pairing').addEventListener('click', () => {
+  if (state.connecting || state.uploading) return;
+  localStorage.removeItem('ftv_token');
   state.tv?.disconnect();
-  state.tv = null;
-  setTVStatus('off');
-  document.getElementById('btn-connect').style.display = '';
-  document.getElementById('btn-disconnect').style.display = 'none';
-  document.getElementById('btn-refresh-art').style.display = 'none';
-  document.getElementById('art-section').style.display = 'none';
-  renderProcessed();
+  setConnectionMessage('Pairing forgotten. Select Connect and approve the prompt on the TV.');
+  renderTVConnection();
+  document.getElementById('btn-connect').focus();
 });
 
 // ─────────────────────────────────────────────────────────────
 //  ART LIBRARY
 // ─────────────────────────────────────────────────────────────
+const LIBRARY_PAGE_SIZE = 12;
+const libraryGrid = document.getElementById('library-grid');
+const librarySearch = document.getElementById('library-search');
+const librarySource = document.getElementById('library-source');
+const libraryStatus = document.getElementById('library-status');
+const previewStatus = document.getElementById('library-preview-status');
+const retryPreviews = document.getElementById('library-retry-previews');
+
+function createArtLibrary() {
+  return {
+    uploads: null, samsung: null, page: 0, selected: new Set(), thumbnails: new Map(),
+    loading: false, deleting: false, uploadsCurrent: false, previews: null, relayMissing: false,
+  };
+}
+
+function resetArtLibrary() {
+  cancelLibraryPreviews();
+  for (const url of state.library.thumbnails.values()) {
+    if (url) URL.revokeObjectURL(url);
+  }
+  state.library = createArtLibrary();
+  librarySearch.value = '';
+  librarySource.value = 'all';
+  libraryStatus.textContent = '';
+  previewStatus.textContent = '';
+  retryPreviews.hidden = true;
+  renderArtLibrary();
+}
+
+function readArtItems(response, isUser) {
+  const raw = response?.content_list;
+  const items = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
+  if (!Array.isArray(items) || items.some(item => typeof item?.content_id !== 'string' || !item.content_id.trim())) {
+    throw new Error('The TV returned an invalid artwork list.');
+  }
+  const names = new Map(getUploadHistory().filter(item => item?.cid && item?.name).map(item => [item.cid, item.name]));
+  const byId = new Map();
+  for (const item of items) {
+    const id = item.content_id;
+    const category = String(item.category_id || '');
+    const samsungId = /^SAM[-_]/i.test(id);
+    const uploadId = /^MY[-_]/i.test(id);
+    if (isUser && (samsungId || /^SAM[-_]/i.test(category) || category === 'MY-C0008')) continue;
+    if (!isUser && (uploadId || (!samsungId && category === 'MY-C0002'))) continue;
+    const name = [isUser && names.get(id), item.title, item.name].find(value => typeof value === 'string' && value.trim()) || id;
+    byId.set(id, { id, isUser, name });
+  }
+  return [...byId.values()];
+}
+
+function getLibraryPage() {
+  const { uploads, samsung } = state.library;
+  const userIds = new Set((uploads || []).map(item => item.id));
+  const all = [...(uploads || []), ...(samsung || []).filter(item => !userIds.has(item.id))];
+  const query = librarySearch.value.trim().toLowerCase();
+  const source = librarySource.value;
+  const matches = all.filter(item => {
+    if (source !== 'all' && item.isUser !== (source === 'uploads')) return false;
+    return [item.name, item.id].some(value => String(value).toLowerCase().includes(query));
+  });
+  const pages = Math.max(1, Math.ceil(matches.length / LIBRARY_PAGE_SIZE));
+  state.library.page = Math.min(state.library.page, pages - 1);
+  const start = state.library.page * LIBRARY_PAGE_SIZE;
+  return { all, items: matches.slice(start, start + LIBRARY_PAGE_SIZE), count: matches.length, pages, start };
+}
+
+function renderArtLibrary() {
+  const library = state.library;
+  const page = getLibraryPage();
+  const ids = new Set(page.items.filter(item => item.isUser).map(item => item.id));
+  for (const id of library.selected) {
+    if (!ids.has(id)) library.selected.delete(id);
+  }
+  document.getElementById('sn-total').textContent = library.uploads && library.samsung ? page.all.length : '—';
+  document.getElementById('sn-yours').textContent = library.uploads?.length ?? '—';
+  document.getElementById('sn-samsung').textContent = library.samsung ? page.all.filter(item => !item.isUser).length : '—';
+
+  libraryGrid.replaceChildren();
+  for (const item of page.items) {
+    const card = document.createElement('article');
+    card.className = 'library-card';
+    card.dataset.cid = item.id;
+    card.innerHTML = `
+      <div class="library-preview"><span>Preview unavailable</span><img alt="" hidden></div>
+      <div class="library-meta"><div>
+        <div class="library-name"></div>
+        <div class="library-details"><span class="library-id"></span><span class="badge"></span></div>
+      </div></div>`;
+    card.querySelector('.library-name').textContent = item.name;
+    card.querySelector('.library-id').textContent = item.name === item.id ? '' : item.id;
+    const badge = card.querySelector('.badge');
+    badge.classList.add(item.isUser ? 'b-pair' : 'b-pend');
+    badge.textContent = item.isUser ? 'Your upload' : 'Samsung art';
+    if (item.isUser) {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.setAttribute('aria-label', 'Select ' + item.name + (item.name === item.id ? '' : ` (${item.id})`));
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) library.selected.add(item.id);
+        else library.selected.delete(item.id);
+        renderLibrarySelection();
+      });
+      card.querySelector('.library-meta').append(checkbox);
+    }
+    const url = library.thumbnails.get(item.id);
+    if (url) {
+      library.thumbnails.delete(item.id);
+      library.thumbnails.set(item.id, url);
+      setLibraryPreview(card, url);
+    }
+    libraryGrid.append(card);
+  }
+  const empty = document.getElementById('library-empty');
+  empty.hidden = !!page.count || library.loading;
+  const source = librarySource.value;
+  const sourceLoaded = source === 'uploads' ? library.uploads : source === 'samsung' ? library.samsung : library.uploads && library.samsung;
+  empty.textContent = !sourceLoaded ? 'Artwork for this view could not be loaded.' :
+    librarySearch.value.trim() ? 'No artwork matches your search.' :
+    source === 'uploads' ? 'There are no uploads on this TV.' :
+    source === 'samsung' ? 'There is no Samsung artwork in this library.' : 'The TV library is empty.';
+  document.getElementById('library-pagination').hidden = !page.count;
+  document.getElementById('library-page').textContent = page.count ? `${page.start + 1}–${page.start + page.items.length} of ${page.count}` : '';
+  document.getElementById('library-prev').disabled = library.page === 0;
+  document.getElementById('library-next').disabled = library.page + 1 === page.pages;
+  renderLibrarySelection();
+}
+
+function renderLibrarySelection() {
+  const library = state.library;
+  const canDelete = state.tv?.connected && library.uploadsCurrent && !library.loading && !library.deleting && !state.uploading;
+  const checkboxes = [...libraryGrid.querySelectorAll('input[type=checkbox]')];
+  for (const checkbox of checkboxes) {
+    const card = checkbox.closest('.library-card');
+    checkbox.checked = library.selected.has(card.dataset.cid);
+    checkbox.disabled = !canDelete;
+    card.classList.toggle('selected', checkbox.checked);
+  }
+  const count = library.selected.size;
+  const selectAll = document.getElementById('chk-all');
+  selectAll.disabled = !canDelete || !checkboxes.length;
+  selectAll.checked = checkboxes.length > 0 && count === checkboxes.length;
+  selectAll.indeterminate = count > 0 && count < checkboxes.length;
+  const selectedLabel = document.getElementById('library-selected');
+  const text = count ? `${count} selected` : '';
+  if (selectedLabel.textContent !== text) selectedLabel.textContent = text;
+  const remove = document.getElementById('btn-delete-sel');
+  remove.disabled = !canDelete || !count;
+  remove.textContent = library.deleting ? 'Deleting…' : count ? `Delete ${count} from TV` : 'Delete selected';
+}
+
+function setLibraryPreview(card, url) {
+  const image = card.querySelector('img');
+  const placeholder = card.querySelector('.library-preview span');
+  image.addEventListener('error', () => {
+    image.hidden = true;
+    placeholder.hidden = false;
+    placeholder.textContent = 'Preview unavailable';
+  }, { once: true });
+  image.src = url;
+  image.hidden = false;
+  placeholder.hidden = true;
+}
+
+function cancelLibraryPreviews() {
+  if (!state.library.previews) return;
+  state.library.previews.abort();
+  state.library.previews = null;
+  previewStatus.textContent = '';
+  for (const card of libraryGrid.children) card.querySelector('.library-preview span').textContent = 'Preview unavailable';
+}
+
+async function loadLibraryPreviews() {
+  const tv = state.tv;
+  const library = state.library;
+  if (!tv?.connected || library.loading || library.deleting || state.uploading || library.previews || library.relayMissing ||
+      !document.getElementById('pane-tv').classList.contains('on')) return;
+  const cards = new Map([...libraryGrid.children].map(card => [card.dataset.cid, card]));
+  const ids = [...cards.keys()].filter(id => !library.thumbnails.has(id));
+  if (!ids.length) return;
+  const controller = new AbortController();
+  library.previews = controller;
+  previewStatus.textContent = 'Loading previews…';
+  for (const id of ids) cards.get(id).querySelector('.library-preview span').textContent = 'Loading preview…';
+  try {
+    await tv.getThumbnails(ids, controller.signal, (id, blob) => {
+      if (controller.signal.aborted || !cards.has(id) || library.thumbnails.has(id)) return;
+      const url = URL.createObjectURL(blob);
+      library.thumbnails.set(id, url);
+      setLibraryPreview(cards.get(id), url);
+    });
+    if (!controller.signal.aborted) {
+      for (const id of ids) {
+        if (!library.thumbnails.has(id)) library.thumbnails.set(id, null);
+      }
+    }
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    library.relayMissing = err instanceof ThumbnailRelayUnavailableError;
+    if (!library.relayMissing) log('conn-log', 'Preview request failed: ' + err.message, 'info');
+  } finally {
+    if (library.previews === controller) {
+      library.previews = null;
+      previewStatus.textContent = library.relayMissing ? 'Run python relay.py and use the localhost app to load previews.' : '';
+      retryPreviews.hidden = !library.relayMissing;
+      for (const id of ids) cards.get(id).querySelector('.library-preview span').textContent = 'Preview unavailable';
+      while (library.thumbnails.size > 48) {
+        const [id, url] = library.thumbnails.entries().next().value;
+        if (url) URL.revokeObjectURL(url);
+        library.thumbnails.delete(id);
+      }
+    }
+  }
+}
+
 async function loadArtList() {
-  if (!state.tv?.connected) return;
-  document.getElementById('art-section').style.display = 'none';
-
-  let myItems = [], samItems = [];
+  const tv = state.tv;
+  const library = state.library;
+  if (!tv?.connected || library.loading || library.deleting || state.uploading) return;
+  cancelLibraryPreviews();
+  library.loading = true;
+  library.relayMissing = false;
+  retryPreviews.hidden = true;
+  previewStatus.textContent = '';
+  libraryStatus.textContent = 'Loading artwork from the TV…';
+  renderArtLibrary();
+  renderTVConnection();
+  const failures = [];
   try {
-    const res = await state.tv.getContentList();
-    myItems = typeof res?.content_list === 'string'
-      ? (JSON.parse(res.content_list) || [])
-      : (res?.content_list || []);
+    library.uploads = readArtItems(await tv.getContentList(), true);
+    library.uploadsCurrent = true;
   } catch (err) {
-    log('conn-log', '✗ Failed to load your uploads: ' + err.message, 'err');
+    library.uploadsCurrent = false;
+    failures.push('your uploads');
+    if (state.tv === tv) log('conn-log', '✗ Could not load your uploads: ' + err.message, 'err');
   }
+  if (state.tv !== tv || state.library !== library) return;
+  renderArtLibrary();
   try {
-    const res2 = await state.tv.getSamsungList();
-    samItems = typeof res2?.content_list === 'string'
-      ? (JSON.parse(res2.content_list) || [])
-      : (res2?.content_list || []);
+    library.samsung = readArtItems(await tv.getSamsungList(), false);
   } catch (err) {
-    log('conn-log', '✗ Failed to load Samsung art: ' + err.message, 'err');
+    failures.push('Samsung art');
+    if (state.tv === tv) log('conn-log', '✗ Could not load Samsung art: ' + err.message, 'err');
   }
-
-  // Tag items by their source category so isUser is accurate regardless of content_id format.
-  myItems.forEach(i => { i._isUser = true; });
-  samItems.forEach(i => { i._isUser = false; });
-  const all = [...myItems, ...samItems];
-
-  document.getElementById('sn-total').textContent = all.length;
-  document.getElementById('sn-yours').textContent = myItems.length;
-  document.getElementById('sn-samsung').textContent = samItems.length;
-
-  const tbody = document.getElementById('art-tbody');
-  tbody.innerHTML = '';
-  for (const item of all) {
-    const isUser = item._isUser;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${isUser ? `<input type="checkbox" data-cid="${item.content_id}">` : ''}</td>
-      <td class="cid">${item.content_id || '—'}</td>
-      <td>${item.content_type || '—'}</td>
-      <td>${item.category_id || '—'}</td>
-      <td><span class="badge ${isUser ? 'b-pair' : 'b-pend'}">${isUser ? 'yours' : 'samsung'}</span></td>
-    `;
-    tbody.appendChild(tr);
+  if (state.tv !== tv || state.library !== library) return;
+  library.loading = false;
+  const currentIds = new Set([...(library.uploads || []), ...(library.samsung || [])].map(item => item.id));
+  for (const [id, url] of library.thumbnails) {
+    if (url && currentIds.has(id)) continue;
+    if (url) URL.revokeObjectURL(url);
+    library.thumbnails.delete(id);
   }
-
-  document.getElementById('art-section').style.display = 'block';
+  libraryStatus.textContent = failures.length ? `Could not refresh ${failures.join(' or ')}. Refresh the library to try again.` : '';
+  renderArtLibrary();
+  renderTVConnection();
 }
 
 document.getElementById('btn-refresh-art').addEventListener('click', loadArtList);
 
+function changeLibraryPage(page) {
+  cancelLibraryPreviews();
+  state.library.selected.clear();
+  state.library.page = page;
+  previewStatus.textContent = '';
+  renderArtLibrary();
+  if (state.library.relayMissing) previewStatus.textContent = 'Run python relay.py and use the localhost app to load previews.';
+  loadLibraryPreviews();
+}
+
+librarySearch.addEventListener('input', () => changeLibraryPage(0));
+librarySource.addEventListener('change', () => changeLibraryPage(0));
+document.getElementById('library-prev').addEventListener('click', () => changeLibraryPage(state.library.page - 1));
+document.getElementById('library-next').addEventListener('click', () => changeLibraryPage(state.library.page + 1));
+retryPreviews.addEventListener('click', () => {
+  state.library.relayMissing = false;
+  retryPreviews.hidden = true;
+  loadLibraryPreviews();
+});
 document.getElementById('chk-all').addEventListener('change', function() {
-  document.querySelectorAll('#art-tbody input[type=checkbox]').forEach(cb => cb.checked = this.checked);
+  const { selected } = state.library;
+  selected.clear();
+  if (this.checked) {
+    for (const item of getLibraryPage().items) {
+      if (item.isUser) selected.add(item.id);
+    }
+  }
+  renderLibrarySelection();
 });
 
 document.getElementById('btn-delete-sel').addEventListener('click', async () => {
-  const cids = [...document.querySelectorAll('#art-tbody input[type=checkbox]:checked')].map(cb => cb.dataset.cid);
-  if (!cids.length) { toast('Nothing selected'); return; }
-  if (!confirm(`Delete ${cids.length} item${cids.length !== 1 ? 's' : ''} from TV?`)) return;
-  if (!state.tv?.connected) { toast('Not connected'); return; }
+  const tv = state.tv;
+  const library = state.library;
+  if (!tv?.connected || !library.uploadsCurrent || library.loading || library.deleting || state.uploading) return;
+  const cids = getLibraryPage().items.filter(item => item.isUser && library.selected.has(item.id)).map(item => item.id);
+  if (!cids.length || !confirm(`Permanently delete ${cids.length} upload${cids.length === 1 ? '' : 's'} from this TV?`)) return;
+  cancelLibraryPreviews();
+  library.deleting = true;
+  libraryStatus.textContent = 'Deleting uploads and checking the TV library…';
+  renderTVConnection();
   try {
-    await state.tv.deleteList(cids);
-    removeUploadedByCids(cids);
-    renderProcessed();
-    toast(`✔ Deleted ${cids.length} item${cids.length !== 1 ? 's' : ''}`);
-    loadArtList();
+    await tv.deleteList(cids);
   } catch (err) {
-    toast('Delete failed: ' + err.message, 4000);
+    if (state.tv === tv) log('conn-log', 'Delete reply: ' + err.message, 'info');
+  }
+  if (state.tv !== tv || state.library !== library) return;
+  try {
+    library.uploads = readArtItems(await tv.getContentList(), true);
+    if (state.tv !== tv || state.library !== library) return;
+    const remaining = new Set(library.uploads.map(item => item.id));
+    const removed = cids.filter(id => !remaining.has(id));
+    removeUploadedByCids(removed);
+    for (const id of removed) {
+      library.selected.delete(id);
+      const url = library.thumbnails.get(id);
+      if (url) URL.revokeObjectURL(url);
+      library.thumbnails.delete(id);
+    }
+    const left = cids.length - removed.length;
+    libraryStatus.textContent = left
+      ? `${removed.length} deleted. ${left} still on the TV.`
+      : `${removed.length} upload${removed.length === 1 ? '' : 's'} deleted from the TV.`;
+  } catch (err) {
+    if (state.tv !== tv || state.library !== library) return;
+    library.uploadsCurrent = false;
+    libraryStatus.textContent = 'Could not verify the deletion. Refresh the library before trying again.';
+    log('conn-log', '✗ Could not verify deletion: ' + err.message, 'err');
+  } finally {
+    if (state.tv === tv && state.library === library) {
+      library.deleting = false;
+      renderArtLibrary();
+      renderTVConnection();
+    }
   }
 });
 
@@ -1881,65 +2516,102 @@ function getMatteId() {
   return `${style}_${color}`;
 }
 
-async function uploadOne(id) {
-  const item = state.processed.find(p => p.id === id);
-  if (!item || !state.tv?.connected) return;
+function uploadOne(item) {
+  if (state.processing || state.uploading || state.library.deleting || !state.tv?.connected || isUploaded(item, getUploadedSet())) return;
+  if (item.uploadState === 'unconfirmed') {
+    if (!confirm(`Check My Photos on the TV for this image. Select OK to retry "${item.name}" only if the image is missing.`)) return;
+  }
+  uploadItems([item]);
+}
+
+async function uploadItems(items, isBatch = false) {
+  const tv = state.tv;
+  if (state.processing || state.uploading || state.library.deleting || !tv?.connected || !items.length) return;
+  const status = document.getElementById('upload-status');
+  const matteId = getMatteId();
+  const autoArt = isBatch && loadSettings().autoArt;
+  if (autoArt) document.getElementById('upload-command-error').textContent = '';
+  state.uploading = true;
+  renderTVConnection();
+  status.textContent = 'Preparing to upload…';
+  let attempted = 0, uploaded = 0, failed = 0, unconfirmed = 0;
+  let matteFailures = 0, artModeWarning = '';
+
   try {
-    log('conn-log', `↑ Uploading ${item.name}…`, 'info');
-    const cid = await state.tv.upload(item.blob, getMatteId());
-    markUploaded(item.name, cid);
-    log('conn-log', `✔ Uploaded → ${cid}`, 'ok');
-    toast('✔ Uploaded: ' + item.name);
-    renderProcessed();
-  } catch (err) {
-    log('conn-log', `✗ Upload failed: ${err.message}`, 'err');
-    toast('Upload failed — see TV tab log', 3500);
+    for (const item of items) {
+      if (state.tv !== tv || !tv.connected) break;
+      // Give the TV time to commit an image before the next send_image, including manual retries.
+      const wait = state.nextUploadAt - Date.now();
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      if (state.tv !== tv || !tv.connected) break;
+
+      attempted++;
+      item.uploadState = 'uploading';
+      item.uploadMessage = '';
+      status.textContent = `Uploading ${attempted} of ${items.length}: ${item.name}`;
+      log('conn-log', status.textContent, 'info');
+      renderUploadControls();
+      try {
+        const cid = await tv.upload(item.blob, matteId);
+        item.cid = cid;
+        delete item.uploadState;
+        markUploaded(item.name, cid);
+        uploaded++;
+        log('conn-log', `✔ Uploaded ${item.name} as ${cid}`, 'ok');
+      } catch (err) {
+        const uncertain = err instanceof UploadUnconfirmedError;
+        item.uploadState = uncertain ? 'unconfirmed' : 'failed';
+        item.uploadMessage = uncertain ? 'Check My Photos on the TV before retrying. ' + err.message : err.message;
+        if (uncertain) unconfirmed++;
+        else failed++;
+        log('conn-log', `✗ ${item.name}: ${err.message}`, 'err');
+      } finally {
+        state.nextUploadAt = Date.now() + 2500;
+      }
+      if (item.cid && matteId !== 'none') {
+        try {
+          tv.changeMatte(item.cid, matteId);
+        } catch (err) {
+          matteFailures++;
+          item.uploadMessage = 'Matte could not be requested. ' + err.message;
+          log('conn-log', `✗ Matte for ${item.name}: ${err.message}`, 'err');
+        }
+      }
+      renderUploadControls();
+      if (unconfirmed) break;
+    }
+
+    if (autoArt && uploaded) {
+      if (tv.connected && state.tv === tv) {
+        try {
+          await tv.setArtMode(true);
+          log('conn-log', 'Art Mode requested.', 'info');
+        } catch (err) {
+          artModeWarning = 'Could not request Art Mode. Check the TV.';
+          log('conn-log', '✗ Art Mode: ' + err.message, 'err');
+        }
+      } else {
+        artModeWarning = 'Reconnect to request Art Mode on your next upload.';
+      }
+    }
+  } finally {
+    state.uploading = false;
+    const remaining = items.length - attempted;
+    const summary = [`${uploaded} of ${items.length} uploaded.`];
+    if (failed) summary.push(`${failed} failed.`);
+    if (unconfirmed) summary.push(`${unconfirmed} unconfirmed. Check My Photos before retrying.`);
+    if (remaining) summary.push(`${remaining} waiting to upload.`);
+    if (!state.tv?.connected && (remaining || failed)) summary.push('Reconnect to continue.');
+    if (matteFailures) summary.push(`Could not request matte for ${matteFailures} image${matteFailures === 1 ? '' : 's'}.`);
+    if (artModeWarning) summary.push(artModeWarning);
+    status.textContent = summary.join(' ');
+    log('conn-log', status.textContent, uploaded === items.length ? 'ok' : 'info');
+    renderTVConnection();
   }
 }
 
-document.getElementById('btn-upload-all').addEventListener('click', async () => {
-  if (!state.tv?.connected) { toast('Not connected to TV'); return; }
-  const pending = state.processed.filter(p => !getUploadedSet().has(p.name));
-  if (!pending.length) { toast('All images already uploaded'); return; }
-
-  state.uploading = true;
-  document.getElementById('btn-upload-all').disabled = true;
-
-  // Switch to TV tab to show log
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
-  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
-  document.querySelector('[data-tab="tv"]').classList.add('on');
-  document.getElementById('pane-tv').classList.add('on');
-  document.getElementById('conn-log').style.display = 'block';
-
-  const cfg = loadSettings();
-  let ok = 0;
-  for (const item of pending) {
-    try {
-      log('conn-log', `[${ok + 1}/${pending.length}] ↑ ${item.name}…`, 'info');
-      const cid = await state.tv.upload(item.blob, getMatteId());
-      markUploaded(item.name, cid);
-      log('conn-log', `✔ ${cid}`, 'ok');
-      ok++;
-    } catch (err) {
-      log('conn-log', `✗ ${item.name}: ${err.message}`, 'err');
-    }
-    // 2 500 ms gap between uploads — the developer manual requires ≥ 2 s for the
-    // TV to commit each image to storage before accepting the next send_image.
-    await new Promise(r => setTimeout(r, 2500));
-  }
-
-  if (cfg.autoArt && ok > 0) {
-    await state.tv.setArtMode(true);
-    log('conn-log', '✔ Art Mode enabled', 'ok');
-  }
-
-  log('conn-log', `Done — ${ok}/${pending.length} uploaded`, ok === pending.length ? 'ok' : '');
-  toast(`${ok}/${pending.length} uploaded`);
-
-  state.uploading = false;
-  document.getElementById('btn-upload-all').disabled = false;
-  renderProcessed();
+document.getElementById('btn-upload-all').addEventListener('click', () => {
+  uploadItems(getUploadableItems(), true);
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -1964,7 +2636,7 @@ function updateMattePreview() {
 
 document.getElementById('btn-save-settings').addEventListener('click', () => {
   saveSettings({
-    tvIp:            document.getElementById('tv-ip-input').value.trim(),
+    ...loadSettings(),
     matteStyle:      document.getElementById('s-matte-style').value,
     matteColor:      document.getElementById('s-matte-color').value,
     autoArt:         document.getElementById('s-auto-art').checked,
@@ -1976,11 +2648,17 @@ document.getElementById('btn-save-settings').addEventListener('click', () => {
 });
 
 document.getElementById('btn-clear-storage').addEventListener('click', () => {
+  if (state.connecting || state.uploading) return;
   if (!confirm('Clear all saved data (settings, token, upload history)?')) return;
   localStorage.removeItem('ftv_settings');
   localStorage.removeItem('ftv_token');
   localStorage.removeItem('ftv_uploaded');
-  renderProcessed();
+  for (const item of state.processed) {
+    if (!item.cid) continue;
+    delete item.cid;
+    delete item.uploadMessage;
+  }
+  renderTVConnection();
   toast('Cleared');
 });
 
@@ -2034,9 +2712,172 @@ async function applyArtSettings() {
 document.getElementById('btn-apply-tv').addEventListener('click', () => applyArtSettings());
 
 // ─────────────────────────────────────────────────────────────
+//  LOCAL APP LAUNCH AND MIGRATION
+// ─────────────────────────────────────────────────────────────
+const MIGRATION_KEYS = ['ftv_settings', 'ftv_token', 'ftv_uploaded'];
+const migrationCard = document.getElementById('migration-card');
+const migrationStatus = document.getElementById('migration-status');
+
+async function openOriginalFile() {
+  const button = document.getElementById('btn-open-migration');
+  const status = document.getElementById('file-migration-status');
+  button.disabled = true;
+  status.textContent = 'Opening the original HTML file…';
+  try {
+    const reply = await new Promise(resolve => {
+      const socket = new WebSocket(RELAY_SOCKET_URL);
+      const unavailable = 'Could not reach the relay. Restart python relay.py and try again.';
+      const finish = message => {
+        clearTimeout(timeout);
+        socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
+        socket.close();
+        resolve(message);
+      };
+      const timeout = setTimeout(() => finish(unavailable), 8000);
+      socket.onopen = () => socket.send(JSON.stringify({ operation: 'open-migration' }));
+      socket.onmessage = event => finish(event.data);
+      socket.onerror = socket.onclose = () => finish(unavailable);
+    });
+    status.textContent = reply === 'ok'
+      ? 'In the original tab, select Move my settings.'
+      : reply.replace(/^not sent: /, '');
+  } catch {
+    status.textContent = 'Could not open the original file. Restart python relay.py and try again.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+if (location.origin === LOCAL_APP_ORIGIN) {
+  document.getElementById('file-migration-controls').hidden = false;
+  document.getElementById('btn-open-migration').addEventListener('click', openOriginalFile);
+}
+
+function offerSavedDataTransfer(ticket) {
+  let saved = {};
+  try {
+    saved = Object.fromEntries(MIGRATION_KEYS
+      .map(key => [key, localStorage.getItem(key)])
+      .filter(([, value]) => value !== null));
+  } catch {
+    // File storage may be disabled in this browser.
+  }
+
+  const actions = document.getElementById('migration-actions');
+  const move = document.getElementById('btn-move-settings');
+  const skip = document.getElementById('btn-skip-migration');
+  migrationCard.hidden = actions.hidden = false;
+  skip.addEventListener('click', () => location.replace(LOCAL_APP_ORIGIN));
+  if (!Object.keys(saved).length) {
+    migrationStatus.textContent = 'This browser profile has no saved data for the original HTML file.';
+    move.hidden = true;
+    skip.textContent = 'Open localhost app';
+    return;
+  }
+  migrationStatus.textContent = 'Copy your saved settings, TV pairing, and upload history to the localhost app.';
+
+  move.addEventListener('click', () => {
+    const appTab = window.open(`${LOCAL_APP_ORIGIN}/migrate/${ticket}`, '_blank');
+    if (!appTab) {
+      migrationStatus.textContent = 'Allow this page to open a tab, then select Move my settings again.';
+      return;
+    }
+    move.disabled = skip.disabled = true;
+    migrationStatus.textContent = 'Moving your saved app data…';
+
+    const finish = message => {
+      window.removeEventListener('message', onMessage);
+      clearTimeout(timeout);
+      move.disabled = skip.disabled = false;
+      migrationStatus.textContent = message;
+    };
+    const timeout = setTimeout(() => {
+      finish('The localhost tab did not respond. Check that the relay is running and try again.');
+    }, 15000);
+    const onMessage = event => {
+      if (event.origin !== LOCAL_APP_ORIGIN || event.source !== appTab || event.data?.ticket !== ticket) return;
+      if (event.data.type === 'ftv-migration-ready') {
+        appTab.postMessage({ type: 'ftv-migration-data', ticket, saved }, LOCAL_APP_ORIGIN);
+      } else if (event.data.type === 'ftv-migration-done') {
+        const result = event.data.result;
+        if (result === 'moved' || result === 'existing') {
+          actions.hidden = true;
+          finish(result === 'moved'
+            ? 'Your saved data is ready in the localhost tab.'
+            : 'The localhost tab already has saved data. You can continue there.');
+        } else {
+          finish('The localhost tab could not save your data. Check browser storage settings and try again.');
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+  });
+}
+
+function importSavedData(saved) {
+  if (MIGRATION_KEYS.some(key => localStorage.getItem(key) !== null)) return 'existing';
+  const written = [];
+  try {
+    for (const key of MIGRATION_KEYS) {
+      if (typeof saved?.[key] !== 'string') continue;
+      localStorage.setItem(key, saved[key]);
+      written.push(key);
+    }
+  } catch (err) {
+    for (const key of written) localStorage.removeItem(key);
+    throw err;
+  }
+  return written.length ? 'moved' : 'error';
+}
+
+function receiveSavedData(ticket) {
+  history.replaceState(null, '', '/');
+  const fileTab = window.opener;
+  if (!fileTab) return;
+  migrationCard.hidden = false;
+  migrationStatus.textContent = 'Receiving settings from the original tab…';
+
+  const timeout = setTimeout(() => {
+    window.removeEventListener('message', onMessage);
+    migrationStatus.textContent = 'Return to the original tab to retry moving your settings.';
+  }, 15000);
+  const onMessage = event => {
+    if (event.origin !== 'null' || event.source !== fileTab || event.data?.type !== 'ftv-migration-data' ||
+        event.data.ticket !== ticket) return;
+    window.removeEventListener('message', onMessage);
+    clearTimeout(timeout);
+    let result;
+    try {
+      result = importSavedData(event.data.saved);
+    } catch {
+      result = 'error';
+    }
+    if (result === 'moved') {
+      applySettings(loadSettings());
+      renderTVConnection();
+      migrationStatus.textContent = 'Your saved app data is ready here.';
+    } else {
+      migrationStatus.textContent = result === 'existing'
+        ? 'This app already has saved data. You can continue using it here.'
+        : 'Could not save the old app data. Return to the original tab to try again.';
+    }
+    // The file opener has an opaque origin. Only the handshake and result go back.
+    fileTab.postMessage({ type: 'ftv-migration-done', ticket, result }, '*');
+    window.opener = null;
+  };
+  window.addEventListener('message', onMessage);
+  fileTab.postMessage({ type: 'ftv-migration-ready', ticket }, '*');
+}
+
+// ─────────────────────────────────────────────────────────────
 //  BOOT
 // ─────────────────────────────────────────────────────────────
 applySettings(loadSettings());
+renderTVConnection();
+const launchTicket = location.protocol === 'file:' && /^#relay-start=([a-f0-9]{32})$/.exec(location.hash);
+const importTicket = location.origin === LOCAL_APP_ORIGIN && /^\/migrate\/([a-f0-9]{32})$/.exec(location.pathname);
+if (launchTicket) offerSavedDataTransfer(launchTicket[1]);
+else if (importTicket) receiveSavedData(importTicket[1]);
 </script>
 </body>
 </html>

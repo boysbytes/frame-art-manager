@@ -1,3 +1,5 @@
 .github/
 reference/
 .venv/
+AGENTS.md
+CLAUDE.md

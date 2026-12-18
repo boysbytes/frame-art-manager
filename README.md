@@ -21,6 +21,18 @@ A minimal, browser‑based editor that resizes, crops and uploads pictures to a 
 
 ## Getting started
 
+### Prepare and download photos
+
+1. Open `frame-art-manager.html` directly in a modern browser.
+2. Drop photos into **Source Images** or click to browse. Pair portrait photos for a diptych if you like.
+3. Click **Process Images** to preview the 3840 × 2160 results. Download individual JPEGs or choose **Download all as ZIP**. ZIP export loads JSZip from a CDN.
+
+You can prepare and download photos without connecting to a TV or running Python. For USB import, copy the JPEGs to a USB drive and follow [Samsung's instructions][Samsung USB import].
+
+### Run the local app for TV features
+
+The local app requires Python 3.11 or newer.
+
 1. Create a Python virtual environment:
 
    ```sh
@@ -47,44 +59,40 @@ A minimal, browser‑based editor that resizes, crops and uploads pictures to a 
    source .venv/Scripts/activate
    ```
 
-2. Install the `websockets` package:
+2. Install or upgrade `websockets` to version 17.4 or newer:
 
    ```sh
-   python -m pip install websockets
+   python -m pip install --upgrade "websockets>=17.4"
    ```
 
-   The browser cannot open raw TCP sockets, so `relay.py` bridges to the TV.
-
-3. Start the relay in a separate terminal and keep it running while using the web app:
+3. Start the app and leave the terminal running:
 
    ```sh
    python relay.py
    ```
 
-4. Open `frame-art-manager.html` in a modern browser on the same network as your Frame TV.
-5. If this is the first connection, complete the one‑time certificate trust and pairing steps below.
-6. Drag images into the **Source Images** area or click to select files.
-7. Click **Process Images** when ready, then download or upload the results.
+The script opens the app at `http://localhost:8765`. You can also enter that address in your browser while the script is running.
 
-### One‑time setup
+If you previously opened the HTML directly from disk, go to **Settings → Data → Move settings from file**, then select **Move my settings** in the tab that opens. The original HTML must be in its previous location and open in the browser profile where you used it. The app copies settings, pairing, and upload history into localhost. Existing localhost data takes precedence.
 
-The TV uses a self‑signed certificate on port 8002, so browsers block the WebSocket until you explicitly trust it:
+### Upload to a Samsung Frame
 
-1. Enter the TV IP in the **TV IP Address** field and click **① Trust certificate**. A new tab opens at `https://<TV_IP>:8002`.
-2. Use **Advanced → Proceed** to accept the warning.
-3. Return to the app and click **Connect**. Authorise the pairing prompt that appears on the TV. A token is stored for future sessions.
+Connect your computer and TV to the same local network, wake the TV, and choose **Connect to TV** next to your processed artwork. Enter the TV IP address. On the first connection, click **Trust TV certificate**, accept the warning for your TV in the new tab, then return and click **Connect**. Approve any pairing prompt on the TV. Your browser saves the pairing for future sessions.
 
-> [!tip]
-> If the IP changes, clear the token in **Settings** and repeat the trust step.
+Allow local network access if your browser prompts for it. If you blocked access, review the browser's site settings and try again. Use **Forget pairing** in **TV Library** if the TV refuses the saved pairing or if you need to pair again.
+
+Select **Back to artwork**, then upload a single image or choose **Upload all to TV**. Artwork shows progress and the outcome for each image. If the connection drops, reconnect and upload the remaining items. If an image says **Check TV**, look for it in **My Photos** before retrying to avoid a duplicate.
 
 ## Library & settings
 
-- Use the **TV library** tab to view remote content. Filter by `MY-` entries or Samsung's default images, and delete selected items.
+- Use **TV Library** to search by filename or content ID and filter between your uploads and Samsung artwork. Filenames are shown when the TV provides one or this browser has a matching upload record.
+- The localhost app loads previews from TVs that send them over a separate connection. Some Samsung artwork may appear without a preview. You can still search and manage those items.
+- Select uploads on the current page and choose **Delete from TV**. The app checks which uploads disappeared before clearing their matching local upload history.
 - The **Settings** tab controls matte style, diptych matte colour, slideshow timing, and offers a button to purge local data.
 
 ## Development notes
 
-The app is contained entirely in `frame-art-manager.html`; there are no dependencies or build steps. The global `state` object holds application data, and functions are grouped with labelled comment blocks (e.g. `// ── STATE ──` or `// ── SAMSUNG FRAME TV WEBSOCKET PROTOCOL ──`). Add new UI elements by assigning them IDs and wiring up event listeners near the bottom of the file.
+The browser app is contained in `frame-art-manager.html` and requires no build step. The global `state` object holds application data, and functions are grouped with labelled comment blocks (e.g. `// ── STATE ──` or `// ── SAMSUNG FRAME TV WEBSOCKET PROTOCOL ──`). Add new UI elements by assigning them IDs and wiring up event listeners near the bottom of the file.
 
 A sequence diagram (`communication-flow.excalidraw`) documents the message exchange between the client and the television. Open it in [Excalidraw] by dragging the file onto the canvas.
 
@@ -97,6 +105,8 @@ The TV communication layer is based on research and reverse-engineering work by 
 | File | Purpose |
 | ------------------------------ | --------------------------------------------------------------- |
 | `frame-art-manager.html` | Single‑file web application (HTML, CSS, JS) |
+| `relay.py` | Local app launcher, web server, and TV transfer relay |
 | `communication-flow.excalidraw` | Visual sequence diagram of app↔TV interaction |
 
 [Excalidraw]: https://excalidraw.com
+[Samsung USB import]: https://www.samsung.com/us/support/answer/ANS10005224/
